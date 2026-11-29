@@ -139,7 +139,60 @@ TODO: a concrete fix for this case, with a link to the relevant OWASP Cheat Shee
     return { id, fileName, markdown: `${front}\n${bodyMd}` };
   }
 
-  const api = { MASK, maskJwts, maskHeaders, maskHeaderValue, maskUrl, maskRecord, fence, slugify, buildFinding, VERSION, OWASP_NAMES };
+  // ---- Evidence export: a masked request/response pair for a report or screenshot, and an equivalent Python snippet.
+  const TARGET = 'http://127.0.0.1:3000'; // fixed in the tool; the export never points anywhere else
+  const TARGET_HOST = '127.0.0.1:3000';
+  const pathOfUrl = (url) => { try { const u = new URL(url, TARGET); return (u.pathname + u.search) || '/'; } catch { return String(url || '/'); } };
+  // Browser-added and transport headers that add noise to an exported request.
+  const NOISE_HEADER = /^(sec-|user-agent$|accept-encoding$|accept-language$|if-none-match$|if-modified-since$|connection$|keep-alive$|cache-control$|pragma$|priority$|dnt$|upgrade-insecure-requests$|referer$|host$|content-length$|proxy-)/i;
+  const essentialHeaders = (h) => Object.entries(h || {}).filter(([k]) => !NOISE_HEADER.test(k));
+  const headerLines = (h) => essentialHeaders(h).map(([k, v]) => `${k}: ${v}`);
+
+  // A faithful HTTP request text for the record, with the Host pinned to the target.
+  function requestHttp(r) {
+    const lines = [`${r.method} ${pathOfUrl(r.url)} HTTP/1.1`, `Host: ${TARGET_HOST}`, ...headerLines(r.request_headers)];
+    return lines.join('\n') + (r.request_body ? `\n\n${r.request_body}` : '');
+  }
+  function responseHttp(r) {
+    if (r.status_code == null) return '';
+    const lines = [`HTTP/1.1 ${r.status_code}`, ...headerLines(r.response_headers)];
+    return lines.join('\n') + (r.response_body ? `\n\n${r.response_body}` : '');
+  }
+
+  // Markdown block to paste into a finding or under a screenshot. Masks credentials unless asked not to.
+  function evidenceMarkdown(rec, { mask = true } = {}) {
+    const r = mask ? maskRecord(rec) : rec;
+    const parts = [`**Request** — \`${r.method} ${pathOfUrl(r.url)}\``, '', fence(requestHttp(r), 'http')];
+    const resp = responseHttp(r);
+    if (resp) parts.push('', `**Response** — \`${r.status_code}\``, '', fence(resp, 'http'));
+    if (mask) parts.push('', `_Tokens, cookies and JWTs are masked (${MASK})._`);
+    return parts.join('\n');
+  }
+
+  // Python string literal: JSON escaping is valid Python for str contents (\n, \t, \", \\, \uXXXX).
+  const pyStr = (s) => JSON.stringify(String(s == null ? '' : s));
+
+  // An equivalent request with the `requests` library, pinned to the target. Credentials masked by default.
+  function asPython(rec, { mask = true } = {}) {
+    const r = mask ? maskRecord(rec) : rec;
+    const headers = essentialHeaders(r.request_headers);
+    const lines = ['import requests', '', `TARGET = ${pyStr(TARGET)}  # fixed: the scoped-proxy target`, ''];
+    if (headers.length) {
+      lines.push('headers = {');
+      headers.forEach(([k, v]) => lines.push(`    ${pyStr(k)}: ${pyStr(v)},`));
+      lines.push('}', '');
+    } else {
+      lines.push('headers = {}', '');
+    }
+    const args = [`${pyStr(r.method)}`, `TARGET + ${pyStr(pathOfUrl(r.url))}`, 'headers=headers'];
+    if (r.request_body) args.push(`data=${pyStr(r.request_body)}`);
+    lines.push(`resp = requests.request(${args.join(', ')})`, 'print(resp.status_code)', 'print(resp.text)');
+    if (mask) lines.push('', '# Credentials are masked. Replace [masked] with a real token to reproduce.');
+    return lines.join('\n');
+  }
+
+  const api = { MASK, maskJwts, maskHeaders, maskHeaderValue, maskUrl, maskRecord, fence, slugify, buildFinding, VERSION, OWASP_NAMES,
+    requestHttp, responseHttp, evidenceMarkdown, asPython, pathOfUrl, TARGET };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Report = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -64,6 +64,16 @@
   $('#finding-tester').addEventListener('input', () => { remember($('#finding-tester').value.trim()); build(); });
 
   $('#finding-copy').onclick = () => { if (current) copyText(current.markdown, 'finding draft', ' Fill in every TODO before you commit.'); };
+  $('#finding-evidence').onclick = () => {
+    if (!record) return;
+    const mask = $('#finding-mask').checked;
+    copyText(Report.evidenceMarkdown(record, { mask }), 'evidence block', mask ? ' Credentials are masked.' : ' Credentials are NOT masked.');
+  };
+  $('#finding-python').onclick = () => {
+    if (!record) return;
+    const mask = $('#finding-mask').checked;
+    copyText(Report.asPython(record, { mask }), 'Python snippet', mask ? ' Credentials are masked.' : ' Credentials are NOT masked.');
+  };
   $('#finding-download').onclick = () => {
     if (!current) return;
     const url = URL.createObjectURL(new Blob([current.markdown], { type: 'text/markdown;charset=utf-8' }));

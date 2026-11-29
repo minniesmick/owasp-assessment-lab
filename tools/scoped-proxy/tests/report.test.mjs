@@ -91,3 +91,57 @@ test('title is kept on one line in the front matter', () => {
   const { markdown } = R.buildFinding({ ...fields, title: 'line one\nline two' }, ctx);
   assert.match(markdown, /^title: line one line two$/m);
 });
+
+const eb64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+const EJWT = `${eb64({ alg: 'HS256' })}.${eb64({ sub: '1' })}.sig`;
+const evRec = {
+  method: 'POST', url: 'http://127.0.0.1:3000/rest/user/login?token=secret123',
+  status_code: 200,
+  request_headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${EJWT}`, 'User-Agent': 'Mozilla', Host: '127.0.0.1:3000', 'Content-Length': '40' },
+  request_body: '{"email":"a@b.c","password":"p"}',
+  response_headers: { 'Content-Type': 'application/json', 'Set-Cookie': `token=${EJWT}; Path=/` },
+  response_body: `{"authentication":{"token":"${EJWT}"}}`,
+};
+
+test('evidence markdown masks secrets and pins the Host, dropping noise headers', () => {
+  const md = R.evidenceMarkdown(evRec);
+  assert.ok(!md.includes(EJWT), 'EJWT must be masked');
+  assert.ok(!md.includes('secret123'), 'URL secret must be masked');
+  assert.match(md, /Authorization: Bearer \[masked\]/);
+  assert.match(md, /Host: 127\.0\.0\.1:3000/);
+  assert.ok(!/User-Agent/i.test(md), 'noise headers dropped');
+  assert.ok(!/Content-Length/i.test(md), 'transport headers dropped');
+  assert.match(md, /\*\*Request\*\* — `POST \/rest\/user\/login\?token=\[masked\]`/);
+  assert.match(md, /\*\*Response\*\* — `200`/);
+  assert.match(md, /masked/);
+});
+
+test('evidence markdown without masking keeps the real values', () => {
+  const md = R.evidenceMarkdown(evRec, { mask: false });
+  assert.ok(md.includes(EJWT), 'unmasked keeps the token');
+  assert.ok(!/are masked/.test(md));
+});
+
+test('a request with no response omits the response block', () => {
+  const md = R.evidenceMarkdown({ ...evRec, status_code: null, response_headers: {}, response_body: '' });
+  assert.ok(!md.includes('**Response**'));
+});
+
+test('Python export is valid-looking, pinned to TARGET and masked by default', () => {
+  const py = R.asPython(evRec);
+  assert.match(py, /^import requests$/m);
+  assert.match(py, /TARGET = "http:\/\/127\.0\.0\.1:3000"/);
+  assert.match(py, /resp = requests\.request\("POST", TARGET \+ "\/rest\/user\/login\?token=\[masked\]", headers=headers, data=/);
+  assert.ok(!py.includes(EJWT), 'token masked');
+  assert.match(py, /"Authorization": "Bearer \[masked\]"/);
+  assert.ok(!/"Host"/.test(py) && !/"User-Agent"/.test(py), 'noise headers dropped');
+  // body is a valid Python/JSON string literal
+  const m = py.match(/data=(".*?")\)/);
+  assert.ok(m && JSON.parse(m[1]) === '{"email":"a@b.c","password":"p"}');
+});
+
+test('GET export has no data= argument', () => {
+  const py = R.asPython({ ...evRec, method: 'GET', request_body: '' });
+  assert.ok(!/data=/.test(py));
+  assert.match(py, /requests\.request\("GET", TARGET \+ /);
+});

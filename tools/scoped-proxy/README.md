@@ -31,7 +31,7 @@ Then:
    category. They are hints to verify by hand, not confirmed findings. The tab sends no requests.
 7. **Create finding** (button in a request's details) opens the **Finding draft** tab: it fills a `findings/_TEMPLATE.md`
    skeleton with the target, the request as an HTTP block and the observed response. Tokens, cookies and JWTs are masked by
-   default. Severity and CVSS stay `TODO`: you set them from what you observed, then run `python scripts/validate.py`.
+   default. Severity and CVSS stay `TODO`: you set them from what you observed, then run `python scripts/validate.py`. The same tab's **Copy evidence** and **Copy as Python** buttons export a masked request/response block and an equivalent `requests` snippet for the report.
 8. **Response diff** (the *Compare* button in a request's details, or the tab) puts two captured responses side by side:
    status, headers and a line diff of the body. JSON is compared by structure. It sends nothing.
 9. **Two identities** replays one request as account A and account B (and optionally with no token) through the Repeater
