@@ -1,10 +1,9 @@
 name: Dashboard
 
-# Rebuilds the dashboard from the repository on every push to main and publishes it to GitHub Pages.
+# Rebuilds the dashboard from the repository and publishes it to GitHub Pages.
+# Manual-only (workflow_dispatch) to conserve shared GitHub Actions minutes; run it before a demo or the presentation.
 # Nothing is committed back to the repository.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
