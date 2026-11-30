@@ -1,0 +1,83 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\begin{document}
+
+\title{Security Assessment of OWASP Juice Shop Against the OWASP Top 10:2025, Supported by PortSwigger Web Security Academy Analyses}
+
+\author{
+\IEEEauthorblockN{Alper \and Elif \and Samed \and Altay}
+\IEEEauthorblockA{Introduction to Cyber Security, 2026/2027\\
+\texttt{github.com/minniesmick/owasp-assessment-lab}}
+}
+
+\maketitle
+
+\begin{abstract}
+% TODO (write last, 150--200 words): problem, method, main results
+% (number of findings, severity distribution, categories covered), conclusion.
+\end{abstract}
+
+\begin{IEEEkeywords}
+OWASP Top 10, web application security, OWASP Juice Shop, vulnerability assessment, CVSS
+\end{IEEEkeywords}
+
+\section{Problem Definition}
+% TODO: Why web application security assessment matters; why Top 10:2025 is the reference;
+% why an intentionally vulnerable target (Juice Shop) is used for safe, legal practice.
+
+\section{Research Question}
+% TODO: e.g. RQ1: Which OWASP Top 10:2025 categories can be demonstrated in Juice Shop,
+% and with what severity? RQ2: How well do PortSwigger lab techniques map to Juice Shop findings?
+
+\section{Literature Review}
+% TODO: OWASP Top 10:2025 documentation, Juice Shop project, PortSwigger Academy,
+% CVSS 3.1 specification, related academic work on web vulnerability assessment.
+
+\section{Methodology}
+% Source: docs/methodology.md
+\subsection{Environment}
+% Juice Shop v20.2.0 (Docker), bound to 127.0.0.1:3000.
+\subsection{Tools}
+% Least-tooling-first: DevTools, Burp Suite Community / OWASP ZAP, curl, scoped proxy.
+\subsection{Process and Risk Classification}
+% Category selection, exploration, documentation template, CVSS 3.1 scoring, peer review.
+% Severity table: Critical 9.0--10.0, High 7.0--8.9, Medium 4.0--6.9, Low 0.1--3.9.
+\subsection{Ethics and Scope}
+% Source: docs/ethics.md. Local-only target, scoped proxy enforcing scope in code.
+
+\section{Experiment}
+% Source: docs/owasp-mapping.md. Mapping of PortSwigger topics to the 10 categories
+% and who covered which category. Justify judgement-call mappings (XXE, JWT).
+
+\section{Results}
+% Source: findings/ and the dashboard data. Table of findings: ID, category, title, CVSS, severity.
+% Coverage per category. Include 2--3 representative findings with screenshots.
+
+\section{Discussion}
+% TODO: Patterns across findings, categories with strong vs weak coverage,
+% how PortSwigger material informed Juice Shop testing.
+
+\section{Limitations}
+% TODO: Single target, intentionally vulnerable app, manual testing, team experience level,
+% judgement-based CVSS scoring.
+
+\section{Conclusion and Future Work}
+% TODO
+
+\section*{Acknowledgment}
+% TODO (optional)
+
+\begin{thebibliography}{00}
+\bibitem{owasp2025} OWASP Foundation, ``OWASP Top 10:2025,'' \url{https://owasp.org/Top10/}.
+\bibitem{juice} B. Kimminich, ``OWASP Juice Shop,'' \url{https://owasp.org/www-project-juice-shop/}.
+\bibitem{psa} PortSwigger, ``Web Security Academy,'' \url{https://portswigger.net/web-security}.
+\bibitem{cvss} FIRST, ``Common Vulnerability Scoring System v3.1: Specification Document,'' \url{https://www.first.org/cvss/v3.1/specification-document}.
+\end{thebibliography}
+
+\end{document}
