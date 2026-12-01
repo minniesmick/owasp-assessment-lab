@@ -3,6 +3,7 @@ import { HashRouter, Link, Navigate, Route, Routes, useLocation } from 'react-ro
 import { DataProvider, useDataState } from './lib/data'
 import { TopBar } from './components/TopBar'
 import { EmptyState } from './components/ui'
+import { OverviewPage } from './pages/OverviewPage'
 import { TeamPage } from './pages/TeamPage'
 import { CoveragePage } from './pages/CoveragePage'
 import { FindingsPage } from './pages/FindingsPage'
@@ -11,6 +12,7 @@ import { RiskPage } from './pages/RiskPage'
 import { ActivityPage } from './pages/ActivityPage'
 
 const TITLES: Record<string, string> = {
+  overview: 'Overview',
   team: 'Team',
   coverage: 'Coverage',
   findings: 'Findings',
@@ -62,7 +64,8 @@ function PageContent() {
   return (
     <div className="page__content" key={location.pathname}>
       <Routes>
-        <Route path="/" element={<Navigate to="/team" replace />} />
+        <Route path="/" element={<Navigate to="/overview" replace />} />
+        <Route path="/overview" element={<OverviewPage />} />
         <Route path="/team" element={<TeamPage />} />
         <Route path="/coverage" element={<CoveragePage />} />
         <Route path="/findings" element={<FindingsPage />} />
@@ -71,7 +74,7 @@ function PageContent() {
         <Route path="/activity" element={<ActivityPage />} />
         <Route
           path="*"
-          element={<EmptyState title="Page not found" action={<Link to="/team">Go to the team overview</Link>} />}
+          element={<EmptyState title="Page not found" action={<Link to="/overview">Go to the overview</Link>} />}
         />
       </Routes>
     </div>

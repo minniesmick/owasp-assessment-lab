@@ -82,7 +82,7 @@ function MemberPanel({ member }: { member: Member }) {
         {ownsCategories ? (
           member.owasp.map((c) => <OwaspTag key={c} code={c} />)
         ) : (
-          <span className="member__owns-note">PortSwigger write-ups across all categories</span>
+          <span className="member__owns-note">No Juice Shop category assigned</span>
         )}
       </div>
 

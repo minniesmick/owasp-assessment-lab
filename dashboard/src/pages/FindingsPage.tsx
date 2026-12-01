@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { X } from 'lucide-react'
+import { LayoutGrid, Rows3, X } from 'lucide-react'
+import { Marker, markerLabel } from '../components/Marker'
 import { useData } from '../lib/data'
 import { byRisk, memberName, SEVERITIES, SEVERITY_LABEL, STATUS_LABEL, STATUSES } from '../lib/derive'
 import { formatDate, plural } from '../lib/format'
@@ -27,6 +28,7 @@ export function FindingsPage() {
   const source = params.get('source') ?? ''
   const status = params.get('status') ?? ''
   const sort = (params.get('sort') as SortKey) || 'risk'
+  const view = params.get('view') === 'table' ? 'table' : 'gallery'
 
   const update = (key: string, value: string) => {
     const next = new URLSearchParams(params)
@@ -84,6 +86,15 @@ export function FindingsPage() {
         }
       />
 
+      <div className="segmented view-switch" role="group" aria-label="Layout">
+        <button type="button" aria-pressed={view === 'gallery'} onClick={() => update('view', '')}>
+          <LayoutGrid size={14} aria-hidden="true" /> Case files
+        </button>
+        <button type="button" aria-pressed={view === 'table'} onClick={() => update('view', 'table')}>
+          <Rows3 size={14} aria-hidden="true" /> Table
+        </button>
+      </div>
+
       <div className="filters" role="group" aria-label="Filter findings">
         <div className="chip-group" role="group" aria-label="Severity">
           {SEVERITIES.map((s) => (
@@ -114,7 +125,7 @@ export function FindingsPage() {
           <Select label="Sort" value={sort === 'risk' ? '' : sort} onChange={(v) => update('sort', v)} allLabel="CVSS score"
             options={[['date', 'Date'], ['id', 'ID']]} />
           {active && (
-            <button type="button" className="button-quiet" onClick={() => setParams(sort !== 'risk' ? { sort } : {}, { replace: true })}>
+            <button type="button" className="button-quiet" onClick={() => setParams({ ...(sort !== 'risk' && { sort }), ...(view === 'table' && { view }) }, { replace: true })}>
               <X size={14} aria-hidden="true" /> Clear filters
             </button>
           )}
@@ -125,6 +136,33 @@ export function FindingsPage() {
         <EmptyState title="No findings match these filters" action={
           <button type="button" className="button-quiet" onClick={() => setParams({}, { replace: true })}>Clear filters</button>
         } />
+      ) : view === 'gallery' ? (
+        <ul className="cases">
+          {filtered.map((f, i) => (
+            <li key={f.id} className={`case sev-${f.severity}`} style={{ animationDelay: `${Math.min(i, 8) * 60}ms` }}>
+              <div className="photo case__photo">
+                {f.evidence[0] ? <img src={f.evidence[0]} alt="" loading="lazy" /> : <span className="case__nophoto">No screenshot</span>}
+              </div>
+              <span className="case__marker">
+                <Marker severity={f.severity} label={markerLabel(f.id)} size={58} />
+              </span>
+              <div className="case__body">
+                <p className="mono case__id">{f.id}</p>
+                <h2>
+                  <Link to={`/findings/${f.id}`} className="case__link">{f.title}</Link>
+                </h2>
+                <p className="case__meta">
+                  <SeverityBadge severity={f.severity} score={f.cvssScore} />
+                  <StatusPill status={f.status} />
+                </p>
+                <p className="case__who muted">
+                  {f.testerId ? memberName(data, f.testerId) : f.tester} · {f.source === 'portswigger' ? 'PortSwigger' : 'Juice Shop'}
+                  {f.date ? ` · ${formatDate(f.date)}` : ''}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>
       ) : (
         <div className="table-wrap">
           <table className="table findings-table">

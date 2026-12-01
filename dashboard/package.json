@@ -10,11 +10,11 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b",
-    "codemap": "node ../scripts/codebase-map.mjs --root .. --out public/codebase/index.html --title \"OWASP Assessment Lab \u2014 codebase\""
+    "codemap": "node ../scripts/codebase-map.mjs --root .. --out public/codebase/index.html --title \"OWASP Assessment Lab — codebase\""
   },
   "dependencies": {
-    "@fontsource-variable/geist": "^5.3.0",
-    "@fontsource-variable/geist-mono": "^5.3.0",
+    "@fontsource-variable/archivo": "^5.3.0",
+    "@fontsource-variable/martian-mono": "^5.3.0",
     "dompurify": "^3.4.16",
     "lucide-react": "^1.48.0",
     "marked": "^18.0.14",
