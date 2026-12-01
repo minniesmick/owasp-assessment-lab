@@ -1,9 +1,9 @@
 {
-  "member": "Alper",
-  "saved_at": "2026-09-29T03:57:46",
+  "member": "alper",
+  "saved_at": "2026-12-01T17:04:24",
   "juice_shop_version": "20.2.0",
-  "continue_code": "BP4graVEq7DZowBYQPyNljOKex9djqI9rAmv8rXWR562gpJ4b13knMzLv3ER",
-  "solved_count": 2,
+  "continue_code": "RNJMDy9vxX2pbowKOljEd8NhNIaSLLhyYuK8cEJ0YZm6r1az8gq5Pk37BQWL",
+  "solved_count": 7,
   "solved": [
     {
       "key": "scoreBoardChallenge",
@@ -17,6 +17,41 @@
       "name": "DOM XSS",
       "category": "XSS",
       "owasp": "A05",
+      "difficulty": 1
+    },
+    {
+      "key": "loginAdminChallenge",
+      "name": "Login Admin",
+      "category": "Injection",
+      "owasp": "A05",
+      "difficulty": 2
+    },
+    {
+      "key": "noSqlReviewsChallenge",
+      "name": "NoSQL Manipulation",
+      "category": "Injection",
+      "owasp": "A05",
+      "difficulty": 4
+    },
+    {
+      "key": "accessLogDisclosureChallenge",
+      "name": "Access Log",
+      "category": "Observability Failures",
+      "owasp": "A09",
+      "difficulty": 4
+    },
+    {
+      "key": "exposedMetricsChallenge",
+      "name": "Exposed Metrics",
+      "category": "Observability Failures",
+      "owasp": "A09",
+      "difficulty": 1
+    },
+    {
+      "key": "errorHandlingChallenge",
+      "name": "Error Handling",
+      "category": "Security Misconfiguration",
+      "owasp": "A10",
       "difficulty": 1
     }
   ]
