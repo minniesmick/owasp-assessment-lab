@@ -6,8 +6,8 @@
       "name": "Alper",
       "github": "minniesmick",
       "aliases": ["mm"],
-      "role": "Lab setup, PortSwigger write-ups, dashboard",
-      "owasp": []
+      "role": "Juice Shop assessment, lab setup, dashboard",
+      "owasp": ["A05", "A09"]
     },
     {
       "id": "elif",
@@ -15,7 +15,7 @@
       "github": "erkisiel",
       "aliases": [],
       "role": "Juice Shop assessment",
-      "owasp": ["A01", "A05", "A07"]
+      "owasp": ["A01", "A07", "A10"]
     },
     {
       "id": "samed",
@@ -23,7 +23,7 @@
       "github": "Skandit",
       "aliases": [],
       "role": "Juice Shop assessment",
-      "owasp": ["A02", "A04", "A10"]
+      "owasp": ["A02", "A04"]
     },
     {
       "id": "altay",
@@ -31,7 +31,7 @@
       "github": null,
       "aliases": [],
       "role": "Juice Shop assessment, CVSS scoring",
-      "owasp": ["A03", "A06", "A08", "A09"]
+      "owasp": ["A03", "A06", "A08"]
     }
   ]
 }

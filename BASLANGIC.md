@@ -148,6 +148,8 @@ python scripts/validate.py
 
 ## 5. Arkadaşının PR'ını onaylama (review)
 
+**Kim kimi inceler:** Alper → Elif'in, Elif → Samed'in, Samed → Altay'ın, Altay → Alper'in bulgularını.
+
 Bir bulguyu onaylamak = **kendi Juice Shop'unda tekrar edip aynı sonucu aldığını doğrulamak.**
 1. GitHub'da PR'ı aç → **Files changed** sekmesinden bulgu dosyasını oku.
 2. **Steps to reproduce** adımlarını kendi Juice Shop'unda uygula.

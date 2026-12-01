@@ -9,12 +9,12 @@ PortSwigger Web Security Academy = deep-dive technical evidence.
 | A02 Security Misconfiguration | Info disclosure, XXE, Host header, web cache poisoning, clickjacking | Samed | strong |
 | A03 Software Supply Chain Failures | — | Altay | Juice Shop only |
 | A04 Cryptographic Failures | JWT (partial) | Samed | weak |
-| A05 Injection | SQLi, NoSQLi, XSS, DOM-based, OS command injection, SSTI | Elif | strong |
+| A05 Injection | SQLi, NoSQLi, XSS, DOM-based, OS command injection, SSTI | Alper | strong |
 | A06 Insecure Design | Business logic, race conditions, file upload | Altay | medium |
 | A07 Authentication Failures | Authentication, OAuth, JWT | Elif | strong |
 | A08 Software or Data Integrity Failures | Insecure deserialization, prototype pollution | Altay | medium |
-| A09 Security Logging & Alerting Failures | — | Altay | Juice Shop + conceptual |
-| A10 Mishandling of Exceptional Conditions | Info disclosure via error messages | Samed | weak |
+| A09 Security Logging & Alerting Failures | — | Alper | Juice Shop + conceptual |
+| A10 Mishandling of Exceptional Conditions | Info disclosure via error messages | Elif | weak |
 
 > Some mappings are judgement calls (e.g. XXE, JWT). Justify them in the paper's methodology section.
 > Update this table once the final list of solved PortSwigger labs is in.

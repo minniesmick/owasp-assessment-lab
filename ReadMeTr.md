@@ -97,10 +97,12 @@ Notlar:
 ## Ekip
 | Üye | Sorumluluk |
 |---|---|
-| Alper | Lab kurulumu, PortSwigger writeup'ları, dashboard |
-| Elif | Juice Shop: A01, A05, A07 |
-| Samed | Juice Shop: A02, A04, A10 |
-| Altay | Juice Shop: A03, A06, A08, A09 + CVSS puanlaması |
+| Alper | Juice Shop: A05, A09 + lab kurulumu, dashboard, scoped proxy |
+| Elif | Juice Shop: A01, A07, A10 + makale: Introduction, Literature Review |
+| Samed | Juice Shop: A02, A04 + makale: Methodology, Limitations |
+| Altay | Juice Shop: A03, A06, A08 + CVSS kontrolü, makale: Results, Discussion |
+
+Herkes kendi kategorilerinin PortSwigger writeup'larını da yazar ([owasp-mapping.md](docs/owasp-mapping.md) konu listeliyorsa). Makalenin kalan bölümleri ve sunum ortaktır.
 
 Tüm kategori eşlemesi: [docs/owasp-mapping.md](docs/owasp-mapping.md).
 
