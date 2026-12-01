@@ -96,10 +96,12 @@ Notes:
 ## Team
 | Member | Responsibility |
 |---|---|
-| Alper | Lab setup, PortSwigger write-ups, dashboard |
-| Elif | Juice Shop: A01, A05, A07 |
-| Samed | Juice Shop: A02, A04, A10 |
-| Altay | Juice Shop: A03, A06, A08, A09 + CVSS scoring |
+| Alper | Juice Shop: A05, A09 + lab setup, dashboard, scoped proxy |
+| Elif | Juice Shop: A01, A07, A10 + paper: Introduction, Literature Review |
+| Samed | Juice Shop: A02, A04 + paper: Methodology, Limitations |
+| Altay | Juice Shop: A03, A06, A08 + CVSS check, paper: Results, Discussion |
+
+Everyone also writes the PortSwigger write-ups for their own categories (where [owasp-mapping.md](docs/owasp-mapping.md) lists a topic). The remaining paper sections and the presentation are shared.
 
 Full category mapping: [docs/owasp-mapping.md](docs/owasp-mapping.md).
 
