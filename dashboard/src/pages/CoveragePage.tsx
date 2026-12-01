@@ -1,12 +1,14 @@
 import { Link } from 'react-router-dom'
 import { useData } from '../lib/data'
-import { countBy, coverage, memberName } from '../lib/derive'
-import { CoveragePill, Meter, PageHeader } from '../components/ui'
+import { countBy, coverage, memberName, solvedKeys } from '../lib/derive'
+import { ChallengeCells } from '../components/ChallengeCells'
+import { CoveragePill, PageHeader } from '../components/ui'
 import { SeverityCounts } from '../components/Severity'
 
 export function CoveragePage() {
   const data = useData()
   const rows = coverage(data)
+  const solved = solvedKeys(data)
   const documented = rows.filter((r) => r.state === 'documented' || r.state === 'reviewed').length
   const started = rows.filter((r) => r.state !== 'not-started').length
 
@@ -51,7 +53,7 @@ export function CoveragePage() {
                       {r.solved}
                       <span className="muted"> / {r.total}</span>
                     </span>
-                    <Meter value={r.solved} total={r.total} label={`${r.code} challenges solved`} />
+                    <ChallengeCells challenges={data.challenges.filter((c) => c.owasp === r.code)} solved={solved} />
                   </span>
                 </td>
                 <td className="align-end num">{r.writeups || <span className="muted">—</span>}</td>

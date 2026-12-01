@@ -1,13 +1,13 @@
 /*
  * Design tokens. OKLCH throughout.
- * Surfaces: neutrals tinted toward hue 255 (chroma <= 0.016).
- * Chroma is reserved for severity; one quiet accent (hue 285) marks interaction and selection.
+ * Evidence room: ultraviolet-indigo ground (lab) or cool lightbox white (projector).
+ * Violet marks interaction; marker colours always mean severity.
  */
 
 :root {
   /* Type */
-  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'Geist Mono Variable', ui-monospace, 'SFMono-Regular', 'Cascadia Mono', Consolas, monospace;
+  --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Martian Mono Variable', ui-monospace, 'SFMono-Regular', 'Cascadia Mono', Consolas, monospace;
 
   --text-2xs: 0.6875rem; /* 11 */
   --text-xs: 0.75rem;    /* 12 */
@@ -36,11 +36,11 @@
 
   --radius-sm: 4px;
   --radius-md: 6px;
-  --radius-lg: 10px;
+  --radius-lg: 14px;
 
-  --page-max: 1320px;
+  --page-max: 1360px;
   --gutter: clamp(1rem, 3vw, 2rem);
-  --topbar-h: 3.5rem;
+  --topbar-h: 4rem;
 
   /* Z-index scale */
   --z-sticky: 10;
@@ -53,77 +53,85 @@
   --dur-base: 200ms;
 }
 
-/* ---------- Dark (default) ---------- */
+/* ---------- Dark (default): the lab under UV ---------- */
 :root,
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --bg: oklch(0.165 0.012 255);
-  --bg-sunken: oklch(0.145 0.011 255);
-  --surface: oklch(0.197 0.013 255);
-  --surface-raised: oklch(0.228 0.014 255);
-  --surface-hover: oklch(0.245 0.015 255);
-  --border: oklch(0.285 0.014 255);
-  --border-strong: oklch(0.37 0.016 255);
+  --bg: oklch(0.17 0.05 282);
+  --bg-sunken: oklch(0.14 0.048 282);
+  --surface: oklch(0.215 0.058 282);
+  --surface-raised: oklch(0.26 0.065 282);
+  --surface-hover: oklch(0.29 0.07 282);
+  --border: oklch(0.33 0.066 282);
+  --border-strong: oklch(0.46 0.085 282);
 
-  --ink: oklch(0.955 0.005 255);
-  --ink-2: oklch(0.81 0.012 255);
-  --ink-3: oklch(0.69 0.014 255);
-  --ink-inverse: oklch(0.17 0.012 255);
+  --ink: oklch(0.97 0.012 282);
+  --ink-2: oklch(0.85 0.035 282);
+  --ink-3: oklch(0.74 0.05 282);
+  --ink-inverse: oklch(0.17 0.05 282);
 
-  --accent: oklch(0.74 0.115 285);
-  --accent-soft: oklch(0.74 0.115 285 / 0.16);
-  --focus: oklch(0.78 0.13 285);
+  --accent: oklch(0.8 0.13 295);
+  --accent-soft: oklch(0.7 0.19 292 / 0.2);
+  --focus: oklch(0.86 0.13 200);
+  --uv: oklch(0.62 0.24 292);
 
-  --track: oklch(0.29 0.014 255);
-  --fill: oklch(0.8 0.012 255);
+  --track: oklch(0.31 0.06 282);
+  --fill: oklch(0.82 0.13 200);
 
-  --sev-critical: oklch(0.68 0.195 22);
-  --sev-high: oklch(0.75 0.155 52);
-  --sev-medium: oklch(0.84 0.135 88);
-  --sev-low: oklch(0.73 0.1 235);
-  --sev-info: oklch(0.7 0.012 255);
-  --sev-tint: 17%;
+  --sev-critical: oklch(0.69 0.215 18);
+  --sev-high: oklch(0.76 0.17 50);
+  --sev-medium: oklch(0.86 0.165 92);
+  --sev-low: oklch(0.76 0.12 235);
+  --sev-info: oklch(0.75 0.03 282);
+  --sev-tint: 20%;
 
-  --ok: oklch(0.76 0.12 160);
-  --warn: oklch(0.82 0.13 85);
+  --ok: oklch(0.82 0.15 165);
+  --warn: oklch(0.84 0.14 85);
 
-  --shadow-tooltip: 0 8px 24px oklch(0.05 0.01 255 / 0.55), 0 0 0 1px var(--border-strong);
+  --floor-line: oklch(0.75 0.14 292 / 0.16);
+  --floor-zone: oklch(0.235 0.065 282 / 0.86);
+  --shadow-lift: 0 18px 40px oklch(0.06 0.04 282 / 0.55);
+  --shadow-tooltip: 0 14px 34px oklch(0.05 0.04 282 / 0.7), 0 0 0 1px var(--border-strong);
 }
 
-/* ---------- Light (projector / daylight) ---------- */
+/* ---------- Light: lightbox for projector and daylight ---------- */
 :root[data-theme='light'] {
   color-scheme: light;
 
-  --bg: oklch(0.982 0.003 255);
-  --bg-sunken: oklch(0.955 0.005 255);
+  --bg: oklch(0.965 0.014 275);
+  --bg-sunken: oklch(0.935 0.022 275);
   --surface: oklch(1 0 0);
-  --surface-raised: oklch(0.972 0.004 255);
-  --surface-hover: oklch(0.955 0.006 255);
-  --border: oklch(0.885 0.008 255);
-  --border-strong: oklch(0.78 0.012 255);
+  --surface-raised: oklch(0.955 0.017 275);
+  --surface-hover: oklch(0.935 0.025 275);
+  --border: oklch(0.85 0.035 275);
+  --border-strong: oklch(0.68 0.065 278);
 
-  --ink: oklch(0.2 0.016 255);
-  --ink-2: oklch(0.37 0.016 255);
-  --ink-3: oklch(0.47 0.016 255);
-  --ink-inverse: oklch(0.98 0.003 255);
+  --ink: oklch(0.21 0.075 278);
+  --ink-2: oklch(0.36 0.07 278);
+  --ink-3: oklch(0.45 0.06 278);
+  --ink-inverse: oklch(0.98 0.008 270);
 
-  --accent: oklch(0.5 0.16 285);
-  --accent-soft: oklch(0.5 0.16 285 / 0.1);
-  --focus: oklch(0.5 0.18 285);
+  --accent: oklch(0.47 0.22 288);
+  --accent-soft: oklch(0.5 0.22 288 / 0.1);
+  --focus: oklch(0.48 0.22 288);
+  --uv: oklch(0.55 0.24 290);
 
-  --track: oklch(0.91 0.006 255);
-  --fill: oklch(0.36 0.016 255);
+  --track: oklch(0.89 0.028 275);
+  --fill: oklch(0.45 0.18 275);
 
-  --sev-critical: oklch(0.54 0.205 25);
-  --sev-high: oklch(0.6 0.17 48);
-  --sev-medium: oklch(0.66 0.15 78);
-  --sev-low: oklch(0.52 0.13 240);
-  --sev-info: oklch(0.55 0.014 255);
-  --sev-tint: 13%;
+  --sev-critical: oklch(0.53 0.215 22);
+  --sev-high: oklch(0.6 0.175 46);
+  --sev-medium: oklch(0.68 0.145 80);
+  --sev-low: oklch(0.52 0.14 245);
+  --sev-info: oklch(0.52 0.04 278);
+  --sev-tint: 14%;
 
-  --ok: oklch(0.52 0.12 160);
-  --warn: oklch(0.6 0.14 70);
+  --ok: oklch(0.5 0.13 165);
+  --warn: oklch(0.58 0.14 70);
 
-  --shadow-tooltip: 0 8px 24px oklch(0.3 0.02 255 / 0.18), 0 0 0 1px var(--border-strong);
+  --floor-line: oklch(0.5 0.15 280 / 0.14);
+  --floor-zone: oklch(1 0 0 / 0.88);
+  --shadow-lift: 0 16px 34px oklch(0.35 0.1 278 / 0.16);
+  --shadow-tooltip: 0 12px 28px oklch(0.3 0.08 278 / 0.22), 0 0 0 1px var(--border-strong);
 }
