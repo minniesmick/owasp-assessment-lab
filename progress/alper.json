@@ -1,9 +1,9 @@
 {
   "member": "alper",
-  "saved_at": "2026-12-01T17:04:24",
+  "saved_at": "2026-12-01T17:46:57",
   "juice_shop_version": "20.2.0",
-  "continue_code": "RNJMDy9vxX2pbowKOljEd8NhNIaSLLhyYuK8cEJ0YZm6r1az8gq5Pk37BQWL",
-  "solved_count": 7,
+  "continue_code": "wljL1kr82a7PXZKod18hVI6T5SkkhElirzu5jHx3SvbApBQMn3Yqg4eyRxVE",
+  "solved_count": 10,
   "solved": [
     {
       "key": "scoreBoardChallenge",
@@ -20,6 +20,13 @@
       "difficulty": 1
     },
     {
+      "key": "dbSchemaChallenge",
+      "name": "Database Schema",
+      "category": "Injection",
+      "owasp": "A05",
+      "difficulty": 3
+    },
+    {
       "key": "loginAdminChallenge",
       "name": "Login Admin",
       "category": "Injection",
@@ -31,6 +38,13 @@
       "name": "NoSQL Manipulation",
       "category": "Injection",
       "owasp": "A05",
+      "difficulty": 4
+    },
+    {
+      "key": "nullByteChallenge",
+      "name": "Poison Null Byte",
+      "category": "Improper Input Validation",
+      "owasp": "A06",
       "difficulty": 4
     },
     {
@@ -46,6 +60,13 @@
       "category": "Observability Failures",
       "owasp": "A09",
       "difficulty": 1
+    },
+    {
+      "key": "misplacedSignatureFileChallenge",
+      "name": "Misplaced Signature File",
+      "category": "Observability Failures",
+      "owasp": "A09",
+      "difficulty": 4
     },
     {
       "key": "errorHandlingChallenge",
