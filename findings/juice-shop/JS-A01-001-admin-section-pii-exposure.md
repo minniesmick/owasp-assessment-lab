@@ -15,6 +15,7 @@ status: confirmed
 evidence:
   - evidence/juice-shop/JS-A01-001-1.png
   - evidence/juice-shop/JS-A01-001-2.png
+  - evidence/juice-shop/JS-A01-001-3.png
 ---
 
 ## Summary
@@ -45,20 +46,25 @@ data shown.
    - The **Customer Feedback** list, each entry with a trash-can icon that deletes that feedback entry, including
      feedback left by other users.
 6. The Score Board reports that the "Login Admin" and "Admin Section" challenges are both solved.
-
-No request was actually sent to delete any feedback; the delete control was only observed to be present and enabled.
+7. Using the trash-can icon on each 5-star entry in **Customer Feedback**, delete every 5-star feedback entry — other
+   users' feedback, not the tester's own. The Score Board reports the "Five-Star Feedback" challenge ("Get rid of all
+   5-star customer feedback.") as solved, and the feedback list afterwards shows no entry with 5 stars and a reduced
+   total item count. This is the same delete control described above, used against a specific subset of entries; it
+   is not a separate vulnerability.
 
 ## Evidence
 ![Administration page: full user list with unmasked emails, and delete icons on other users' feedback](../../evidence/juice-shop/JS-A01-001-1.png)
 
 ![Account menu confirming the session is logged in as admin@juice-sh.op](../../evidence/juice-shop/JS-A01-001-2.png)
 
+![Customer Feedback list after deleting all 5-star entries: no entry shows 5 stars and the item count has dropped](../../evidence/juice-shop/JS-A01-001-3.png)
+
 ## Impact
 Any session that ends up carrying the admin role — in this case obtained through the unrelated SQL injection login
 bypass (`JS-A05-002`), but equally a stolen token or a misconfigured account would do — gets full read access to every
-registered user's email address (confidentiality: high) and can delete other users' feedback without a second
-confirmation step or audit trail (integrity: low). No further credentials or user interaction are required once that
-one condition is met.
+registered user's email address (confidentiality: high) and can permanently delete other users' feedback without a
+second confirmation step or audit trail, as demonstrated above (integrity: low). No further credentials or user
+interaction are required once that one condition is met.
 
 ## Detection
 Attempt to reach administrative routes and their backing endpoints with sessions of different privilege levels
