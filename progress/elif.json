@@ -1,0 +1,65 @@
+{
+  "member": "elif",
+  "saved_at": "2026-12-02T12:35:53",
+  "juice_shop_version": "20.2.0",
+  "continue_code": "8b1wxPzWOeqn9E5XL0b8cYS5tnnh2pIMxfmvU2xtbQdQyJK2vY4VlpRMDN6r",
+  "solved_count": 8,
+  "solved": [
+    {
+      "key": "adminSectionChallenge",
+      "name": "Admin Section",
+      "category": "Broken Access Control",
+      "owasp": "A01",
+      "difficulty": 2
+    },
+    {
+      "key": "forgedFeedbackChallenge",
+      "name": "Forged Feedback",
+      "category": "Broken Access Control",
+      "owasp": "A01",
+      "difficulty": 3
+    },
+    {
+      "key": "basketAccessChallenge",
+      "name": "View Basket",
+      "category": "Broken Access Control",
+      "owasp": "A01",
+      "difficulty": 2
+    },
+    {
+      "key": "loginAdminChallenge",
+      "name": "Login Admin",
+      "category": "Injection",
+      "owasp": "A05",
+      "difficulty": 2
+    },
+    {
+      "key": "weakPasswordChallenge",
+      "name": "Password Strength",
+      "category": "Broken Authentication",
+      "owasp": "A07",
+      "difficulty": 2
+    },
+    {
+      "key": "resetPasswordBenderChallenge",
+      "name": "Reset Bender's Password",
+      "category": "Broken Authentication",
+      "owasp": "A07",
+      "difficulty": 4
+    },
+    {
+      "key": "resetPasswordJimChallenge",
+      "name": "Reset Jim's Password",
+      "category": "Broken Authentication",
+      "owasp": "A07",
+      "difficulty": 3
+    },
+    {
+      "key": "errorHandlingChallenge",
+      "name": "Error Handling",
+      "category": "Security Misconfiguration",
+      "owasp": "A10",
+      "difficulty": 1
+    }
+  ]
+}
