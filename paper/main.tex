@@ -36,8 +36,41 @@ OWASP Top 10, web application security, OWASP Juice Shop, vulnerability assessme
 % and with what severity? RQ2: How well do PortSwigger lab techniques map to Juice Shop findings?
 
 \section{Literature Review}
-% TODO: OWASP Top 10:2025 documentation, Juice Shop project, PortSwigger Academy,
-% CVSS 3.1 specification, related academic work on web vulnerability assessment.
+\subsection{OWASP Top 10:2025}
+The OWASP Top 10 is a widely used awareness document for web application security
+risks \cite{owasp2025}. The 2025 edition keeps Broken Access Control in first place and
+folds server-side request forgery into it. Security Misconfiguration moves up to second
+place. Two categories are new: Software Supply Chain Failures, which extends the former
+vulnerable and outdated components category, and Mishandling of Exceptional Conditions.
+Supply chain failures and logging and alerting failures were included partly on the
+basis of a community survey rather than test data alone. % TODO: verify the full ordered list on owasp.org before submission.
+
+\subsection{Juice Shop in security education}
+OWASP Juice Shop is an intentionally vulnerable web application used for security
+training, awareness demonstrations, CTF events and as a target for testing security
+tools. Its challenges are mapped to the OWASP Top 10 and other OWASP lists
+\cite{juice}. A recent literature review of its use in university courses, CTFs and
+capstone projects reports higher student engagement and better practical understanding,
+while noting that fitting an open-ended platform into a structured curriculum is
+difficult \cite{juicereview}. A comparative study of vulnerable web applications for
+teaching also discusses Juice Shop \cite{rmathesis}. These sources focus on teaching;
+our work instead documents a structured, reproducible assessment of the application.
+
+\subsection{Automated and manual testing}
+Studies that compare automated scanners with manual penetration testing generally find
+the two approaches complementary. A study of four DAST scanners run against Juice Shop
+and another vulnerable application reports that each scanner detects vulnerabilities in
+only some OWASP Top 10 categories \cite{dast}. Further work reports that scanners often
+miss issues that need human reasoning, such as business logic flaws, and that false
+positives and false negatives are common \cite{jyuthesis,mdpi}. This supports our
+decision to rely mainly on manual testing with browser tools and an intercepting proxy.
+
+\subsection{Severity scoring}
+We score findings with CVSS~3.1 \cite{cvss}. FIRST states that CVSS measures the severity
+of a vulnerability and should not be used alone to assess risk. A user-centric study
+reports that different evaluators often assign different scores to the same
+vulnerability \cite{cvssstudy}. We therefore treat our scores as judgement-based and
+use peer review of each finding to reduce individual bias.
 
 \section{Methodology}
 \subsection{Environment}
@@ -167,6 +200,18 @@ A10 Exceptional Cond. & Error messages & Samed & weak \\
 \bibitem{juice} B. Kimminich, ``OWASP Juice Shop,'' \url{https://owasp.org/www-project-juice-shop/}.
 \bibitem{psa} PortSwigger, ``Web Security Academy,'' \url{https://portswigger.net/web-security}.
 \bibitem{cvss} FIRST, ``Common Vulnerability Scoring System v3.1: Specification Document,'' \url{https://www.first.org/cvss/v3.1/specification-document}.
+\bibitem{juicereview} % TODO: verify authors, year, venue
+Literature review on OWASP Juice Shop in education, Zenodo record 21602605 (2026), \url{https://zenodo.org/records/21602605}.
+\bibitem{rmathesis} % TODO: verify author, year
+Bachelor's thesis, ``Teaching web security through vulnerabilities: a comparative study of vulnerable web applications,'' Royal Military Academy, 2026, \url{https://cylab.be/publications/92/download/2026-teaching-web-security-through-vulnerabilities-a-comparative-study-of-vulnerable-web-applications.pdf}.
+\bibitem{dast} % TODO: verify authors, title, year, volume
+Study of DAST scanners (ZAP, Wapiti, w3af, SCNR) on OWASP Juice Shop and OWASP VulnerableApp, Int.\ J.\ of Information Security, \url{https://link.springer.com/article/10.1007/s10207-025-01054-8}.
+\bibitem{jyuthesis} % TODO: verify author, year
+Master's thesis, University of Jyv\"askyl\"a, automated versus expert-led web penetration testing, \url{https://jyx.jyu.fi/bitstreams/e2bf7714-5bb8-40d9-8230-fa0e3a33a960/download}.
+\bibitem{mdpi} % TODO: verify authors, year, volume
+``An Empirical Comparison of Pen-Testing Tools for Detecting Web App Vulnerabilities,'' \emph{Electronics}, \url{https://mdpi.com/2079-9292/11/19/2991}.
+\bibitem{cvssstudy} % TODO: verify authors (Gassmann et al.?), year
+``Shedding Light on CVSS Scoring Inconsistencies: A User-Centric Study on Evaluating Widespread Security Vulnerabilities,'' arXiv:2308.15259, \url{https://arxiv.org/abs/2308.15259}.
 \end{thebibliography}
 
 \end{document}
