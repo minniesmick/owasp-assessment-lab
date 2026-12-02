@@ -1,0 +1,318 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\begin{document}
+
+\title{Security Assessment of OWASP Juice Shop Against the OWASP Top 10:2025, Supported by PortSwigger Web Security Academy Analyses}
+
+\author{
+\IEEEauthorblockN{Alper \and Elif \and Samed \and Altay}
+\IEEEauthorblockA{Introduction to Cyber Security, 2026/2027\\
+\texttt{github.com/minniesmick/owasp-assessment-lab}}
+}
+
+\maketitle
+
+\begin{abstract}
+Web application security is commonly taught through intentionally vulnerable applications, but student assessments
+of such applications are rarely documented with the structure and reproducibility expected of a security report. We
+present a security assessment of OWASP Juice Shop against the OWASP Top 10:2025, carried out by a four-person student
+team and supported by matching PortSwigger Web Security Academy labs. Each finding follows a fixed template (summary,
+reproduction steps, CVSS~3.1 score, evidence, mitigation) and is validated automatically on every commit. At the time
+of writing, the team has produced 17 findings — 14 against Juice Shop and 3 PortSwigger write-ups — spanning five of
+the ten OWASP Top 10:2025 categories (A01, A05, A07, A09, A10), with a mean CVSS~3.1 base score of 7.0 and three
+critical findings. The results show that authentication and access-control weaknesses in the target recur across
+multiple accounts and functions rather than appearing as isolated defects, and that a single injection vulnerability
+can be chained to reach otherwise-unrelated access-control issues. We discuss these patterns, the limitations of a
+manual, single-target, student-conducted assessment, and the remaining work needed to cover the other five Top 10
+categories.
+\end{abstract}
+
+\begin{IEEEkeywords}
+OWASP Top 10, web application security, OWASP Juice Shop, vulnerability assessment, CVSS
+\end{IEEEkeywords}
+
+\section{Problem Definition}
+% TODO: Why web application security assessment matters; why Top 10:2025 is the reference;
+% why an intentionally vulnerable target (Juice Shop) is used for safe, legal practice.
+
+\section{Research Question}
+% TODO: e.g. RQ1: Which OWASP Top 10:2025 categories can be demonstrated in Juice Shop,
+% and with what severity? RQ2: How well do PortSwigger lab techniques map to Juice Shop findings?
+
+\section{Literature Review}
+\subsection{OWASP Top 10:2025}
+The OWASP Top 10 is a widely used awareness document for web application security
+risks \cite{owasp2025}. The 2025 edition keeps Broken Access Control in first place and
+folds server-side request forgery into it. Security Misconfiguration moves up to second
+place. Two categories are new: Software Supply Chain Failures, which extends the former
+vulnerable and outdated components category, and Mishandling of Exceptional Conditions.
+Supply chain failures and logging and alerting failures were included partly on the
+basis of a community survey rather than test data alone. % TODO: verify the full ordered list on owasp.org before submission.
+
+\subsection{Juice Shop in security education}
+OWASP Juice Shop is an intentionally vulnerable web application used for security
+training, awareness demonstrations, CTF events and as a target for testing security
+tools. Its challenges are mapped to the OWASP Top 10 and other OWASP lists
+\cite{juice}. A recent literature review of its use in university courses, CTFs and
+capstone projects reports higher student engagement and better practical understanding,
+while noting that fitting an open-ended platform into a structured curriculum is
+difficult \cite{juicereview}. A comparative study of vulnerable web applications for
+teaching also discusses Juice Shop \cite{rmathesis}. These sources focus on teaching;
+our work instead documents a structured, reproducible assessment of the application.
+
+\subsection{Automated and manual testing}
+Studies that compare automated scanners with manual penetration testing generally find
+the two approaches complementary. A study of four DAST scanners run against Juice Shop
+and another vulnerable application reports that each scanner detects vulnerabilities in
+only some OWASP Top 10 categories \cite{dast}. Further work reports that scanners often
+miss issues that need human reasoning, such as business logic flaws, and that false
+positives and false negatives are common \cite{jyuthesis,mdpi}. This supports our
+decision to rely mainly on manual testing with browser tools and an intercepting proxy.
+
+\subsection{Severity scoring}
+We score findings with CVSS~3.1 \cite{cvss}. FIRST states that CVSS measures the severity
+of a vulnerability and should not be used alone to assess risk. A user-centric study
+reports that different evaluators often assign different scores to the same
+vulnerability \cite{cvssstudy}. We therefore treat our scores as judgement-based and
+use peer review of each finding to reduce individual bias.
+
+\section{Methodology}
+\subsection{Environment}
+The primary target is OWASP Juice Shop v20.2.0, run from the official Docker image
+and bound to \texttt{127.0.0.1:3000} \cite{juice}. Each tester runs a private local
+instance. Deep-dive technical analyses use labs from the PortSwigger Web Security
+Academy \cite{psa}, whose targets are provided explicitly for training.
+
+\subsection{Tools}
+We follow a ``least tooling first'' approach: testing starts with browser DevTools
+(Network, Sources, Application tabs) and adds an intercepting proxy only when a
+challenge requires modifying or repeating requests. Table~\ref{tab:tools} lists the
+tools and their roles. This keeps the barrier low for team members new to web
+security and keeps each finding reproducible with free tools.
+
+\begin{table}[h]
+\centering
+\caption{Tools used in the assessment}
+\label{tab:tools}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Tool & Role \\
+\midrule
+Browser DevTools & Inspect requests, scripts, storage \\
+Burp Suite Community & Intercept and replay requests \\
+OWASP ZAP & Repeated and automated requests \\
+curl & Scripted reproduction steps \\
+Scoped proxy (own) & Scope enforced in code \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The work involves \emph{intercepting} the tester's own browser traffic, not sniffing
+third-party traffic; no traffic other than the tester's own is captured.
+
+\subsection{Process and Risk Classification}
+For each OWASP Top 10:2025 category \cite{owasp2025} a team member (1)~reads the
+related PortSwigger material, (2)~explores Juice Shop using its score board as hints,
+(3)~documents each confirmed issue with a fixed Markdown template, and
+(4)~scores it with CVSS~3.1 \cite{cvss}. Another member reproduces the finding
+before its status becomes \emph{reviewed}. Severity follows the CVSS ranges in
+Table~\ref{tab:sev}.
+
+\begin{table}[h]
+\centering
+\caption{Severity classification (CVSS 3.1)}
+\label{tab:sev}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Severity & CVSS score \\
+\midrule
+Critical & 9.0--10.0 \\
+High & 7.0--8.9 \\
+Medium & 4.0--6.9 \\
+Low & 0.1--3.9 \\
+Info & 0.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Findings are stored as structured files (ID, OWASP category, CWE, CVSS vector,
+evidence) and validated automatically on every commit; the assessment dashboard is
+generated from these files, so every reported number traces back to a repository file.
+
+\subsection{Ethics and Scope}
+All testing is limited to the local Juice Shop instance and the PortSwigger training
+labs. No other system, including university infrastructure or public websites, is
+scanned or probed, and no real user data is collected. Scanners are pointed only at
+\texttt{http://127.0.0.1:3000}. The team's scoped proxy enforces this boundary in
+code: it can connect only to \texttt{127.0.0.1:3000}, and its automated test suite
+shows that escape attempts never reach another address. No exploit code is published
+beyond what is needed to document a finding.
+
+\section{Experiment}
+Juice Shop is assessed against all ten OWASP Top 10:2025 categories; PortSwigger labs
+supply deep-dive evidence for the categories they cover. Table~\ref{tab:map} shows the
+mapping, current ownership (per the project's \texttt{team.json}) and coverage as of
+this writing, based on the finding counts reported in Section~V. Some mappings are
+judgement calls (e.g.\ XXE under security misconfiguration, JWT under both
+cryptographic and authentication failures); these are owned by categories this report's
+authors did not test and are left for the responsible team member to justify in a
+future revision.
+% TODO (Samed/Altay): one sentence per judgement-call mapping (XXE, JWT) once those categories are tested.
+
+\begin{table}[h]
+\centering
+\caption{OWASP Top 10:2025 coverage map (as of this writing)}
+\label{tab:map}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Category & PortSwigger topics & Owner & Coverage \\
+\midrule
+A01 Access Control & IDOR, traversal, CSRF, SSRF & Elif & strong (4 JS, 1 PS) \\
+A02 Misconfiguration & Info disclosure, XXE & Samed & none yet \\
+A03 Supply Chain & --- & Altay & none yet \\
+A04 Cryptographic & JWT (partial) & Samed & none yet \\
+A05 Injection & SQLi, XSS, SSTI, OS cmd & Alper & strong (5 JS, 1 PS draft) \\
+A06 Insecure Design & Logic, races, upload & Altay & none yet \\
+A07 Authentication & Auth, OAuth, JWT & Elif & strong (3 JS, 1 PS) \\
+A08 Integrity & Deserialization & Altay & none yet \\
+A09 Logging & --- & Alper & medium (3 JS, 0 PS) \\
+A10 Exceptional Cond. & Error messages & Elif & weak (1 JS, 0 PS) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% TODO: update table once the final list of solved PortSwigger labs is in.
+
+\section{Results}
+As of this writing, the team has produced 17 confirmed or draft findings: 14 against Juice Shop and 3 PortSwigger
+write-ups, spanning five of the ten OWASP Top 10:2025 categories (A01, A05, A07, A09, A10). Table~\ref{tab:results}
+summarises coverage by category; Table~\ref{tab:sevdist} summarises the severity distribution. The mean CVSS~3.1 base
+score across all findings is 7.0, and the highest-scoring findings (9.1, critical) are a SQL injection login bypass
+(\texttt{JS-A05-002}), a weak default administrator password (\texttt{JS-A07-001}), and an unauthenticated admin
+panel reachable through \texttt{robots.txt} (\texttt{PS-A01-001}).
+
+\begin{table}[h]
+\centering
+\caption{Findings by category and source}
+\label{tab:results}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Category & Juice Shop & PortSwigger & Owner \\
+\midrule
+A01 Access Control & 3 & 1 & Elif \\
+A05 Injection & 4 & 1 (draft) & Alper \\
+A07 Authentication & 3 & 1 & Elif \\
+A09 Logging \& Alerting & 3 & 0 & Alper \\
+A10 Exceptional Cond. & 1 & 0 & Elif \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Severity distribution (CVSS 3.1)}
+\label{tab:sevdist}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Severity & Count \\
+\midrule
+Critical (9.0--10.0) & 3 \\
+High (7.0--8.9) & 5 \\
+Medium (4.0--6.9) & 9 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three representative findings illustrate the range of issues found. \texttt{JS-A05-002} shows that the login form
+builds its SQL query by string concatenation, so submitting \texttt{' OR 1=1--} as the email authenticates as the
+administrator with no password; the response further discloses the database engine on a malformed query. Chaining
+that admin session into \texttt{JS-A01-001} shows that the administration page itself then discloses every
+registered user's email address unmasked and allows deleting other users' feedback, with no check beyond the
+session's role claim — illustrating that a single broken control (injection) directly enables a second one (access
+control) once exploited. \texttt{JS-A07-002} and \texttt{JS-A07-003} show the same authentication weakness recurring
+across two different seeded accounts (a password-reset security question answerable from public fictional-character
+trivia), indicating a systemic rather than isolated design choice. \texttt{PS-A01-001} reproduces the same
+access-control pattern as \texttt{JS-A01-001} — an administrative function reachable with no server-side check —
+independently of Juice Shop, in the PortSwigger lab environment, supporting the claim that this is a general
+vulnerability class rather than an artefact of one application.
+
+\section{Discussion}
+The findings cluster around two patterns. First, several vulnerabilities compound rather than stand alone: the SQL
+injection login bypass (\texttt{JS-A05-002}) is also the practical route by which the admin-section disclosure
+(\texttt{JS-A01-001}) and the forged-feedback finding (\texttt{JS-A01-003}, exercised from an admin session) were
+reached, so a single injection flaw widens the effective impact of unrelated access-control weaknesses. Second, weak
+authentication recurs by design rather than accident: both \texttt{JS-A07-002} and \texttt{JS-A07-003} stem from the
+same class of problem (public, researchable security-question answers) on two different seeded accounts, and
+\texttt{JS-A07-001} adds a third, unrelated authentication weakness (a guessable default password) on the same
+account targeted by the injection bypass. This suggests that, at least in this intentionally vulnerable application,
+authentication and access control were not treated as independent, defence-in-depth layers but as a single point of
+failure repeated in several forms.
+
+The PortSwigger material directly informed the Juice Shop testing in two cases: the admin-section and basket IDOR
+findings (\texttt{JS-A01-001}, \texttt{JS-A01-002}) follow access-control testing patterns described in the Web
+Security Academy's access-control material \cite{psa}, and the corresponding lab write-ups (\texttt{PS-A01-001},
+\texttt{PS-A07-001}) were solved using the same reasoning (request a protected resource directly; check whether the
+server, not just the client-rendered flow, actually enforces the check) applied first on Juice Shop. This matches the
+literature's observation that manual testing benefits from first understanding a vulnerability class in a controlled
+lab before searching for it in a live-feeling application \cite{jyuthesis}.
+
+Coverage is currently uneven: A01, A05 and A07 are well represented (3--5 findings each plus at least one PortSwigger
+lab, except A05's lab write-up remains in draft), while A09 has only Juice Shop findings and no PortSwigger
+counterpart, and A10 has a single finding. A02, A03, A04, A06 and A08 have no findings yet, reflecting work in
+progress at the time of writing rather than an assessment that those categories are absent from the application.
+
+\section{Limitations}
+This assessment has several limitations. The target is a single, intentionally vulnerable training application
+(OWASP Juice Shop) designed to contain known classes of flaws, so prevalence and severity figures here are not
+representative of flaws in production software. Testing was performed manually by students new to web security
+(three of four team members, per the project's own description), which affects both coverage (categories are tested
+unevenly, as Section~V shows) and consistency of severity judgement, since CVSS~3.1 scores are explicitly
+acknowledged to vary between evaluators \cite{cvssstudy}. One finding (\texttt{PS-A05-001}) remains in \texttt{draft}
+status pending evidence, and at the time of writing five of the ten OWASP Top 10:2025 categories (A02--A04, A06, A08)
+have no findings, so the coverage map in Table~\ref{tab:map} is partial rather than final. Findings were peer
+reviewed informally (a second team member reproducing the issue) rather than through an independent audit, and some
+findings in this report (e.g. \texttt{JS-A01-001}) depend on chaining a prior finding (\texttt{JS-A05-002}) to reach
+an administrative session, so their severity is partly a function of that earlier, separately-scored vulnerability
+rather than fully independent.
+
+\section{Conclusion and Future Work}
+This paper reports a structured, reproducible security assessment of OWASP Juice Shop against five of the ten OWASP
+Top 10:2025 categories, backed by matching PortSwigger Web Security Academy labs, and documents 17 findings with a
+mean CVSS~3.1 base score of 7.0. The assessment shows that, in this application, authentication and access-control
+weaknesses are not isolated incidents but recurring patterns — the same password-reset weakness appears on multiple
+accounts, and a single injection vulnerability chains into otherwise-unrelated access-control findings. Future work
+for the remaining project timeline is to complete the outstanding categories (A02--A04, A06, A08, owned by the other
+team members), add the missing PortSwigger write-up for A05 (currently in draft), and, time permitting, extend
+coverage with at least one finding per category to make the coverage map in Table~\ref{tab:map} complete rather than
+partial.
+
+\section*{Acknowledgment}
+% TODO (optional)
+
+\begin{thebibliography}{00}
+\bibitem{owasp2025} OWASP Foundation, ``OWASP Top 10:2025,'' \url{https://owasp.org/Top10/}.
+\bibitem{juice} B. Kimminich, ``OWASP Juice Shop,'' \url{https://owasp.org/www-project-juice-shop/}.
+\bibitem{psa} PortSwigger, ``Web Security Academy,'' \url{https://portswigger.net/web-security}.
+\bibitem{cvss} FIRST, ``Common Vulnerability Scoring System v3.1: Specification Document,'' \url{https://www.first.org/cvss/v3.1/specification-document}.
+\bibitem{juicereview} % TODO: verify authors, year, venue
+Literature review on OWASP Juice Shop in education, Zenodo record 21602605 (2026), \url{https://zenodo.org/records/21602605}.
+\bibitem{rmathesis} % TODO: verify author, year
+Bachelor's thesis, ``Teaching web security through vulnerabilities: a comparative study of vulnerable web applications,'' Royal Military Academy, 2026, \url{https://cylab.be/publications/92/download/2026-teaching-web-security-through-vulnerabilities-a-comparative-study-of-vulnerable-web-applications.pdf}.
+\bibitem{dast} % TODO: verify authors, title, year, volume
+Study of DAST scanners (ZAP, Wapiti, w3af, SCNR) on OWASP Juice Shop and OWASP VulnerableApp, Int.\ J.\ of Information Security, \url{https://link.springer.com/article/10.1007/s10207-025-01054-8}.
+\bibitem{jyuthesis} % TODO: verify author, year
+Master's thesis, University of Jyv\"askyl\"a, automated versus expert-led web penetration testing, \url{https://jyx.jyu.fi/bitstreams/e2bf7714-5bb8-40d9-8230-fa0e3a33a960/download}.
+\bibitem{mdpi} % TODO: verify authors, year, volume
+``An Empirical Comparison of Pen-Testing Tools for Detecting Web App Vulnerabilities,'' \emph{Electronics}, \url{https://mdpi.com/2079-9292/11/19/2991}.
+\bibitem{cvssstudy} % TODO: verify authors (Gassmann et al.?), year
+``Shedding Light on CVSS Scoring Inconsistencies: A User-Centric Study on Evaluating Widespread Security Vulnerabilities,'' arXiv:2308.15259, \url{https://arxiv.org/abs/2308.15259}.
+\end{thebibliography}
+
+\end{document}
