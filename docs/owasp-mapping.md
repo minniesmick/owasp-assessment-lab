@@ -12,7 +12,7 @@ PortSwigger Web Security Academy = deep-dive technical evidence.
 | A05 Injection | SQLi, NoSQLi, XSS, DOM-based, OS command injection, SSTI | Alper | strong — 5 JS, 1 PS (draft) |
 | A06 Insecure Design | Business logic, race conditions, file upload | Altay | strong — 5 JS, 0 PS |
 | A07 Authentication Failures | Authentication, OAuth, JWT | Elif | strong — 3 JS, 1 PS |
-| A08 Software or Data Integrity Failures | Insecure deserialization, prototype pollution | Altay | none yet |
+| A08 Software or Data Integrity Failures | Insecure deserialization, prototype pollution | Altay | weak — 1 JS, 0 PS (challenge disabled on Docker by default) |
 | A09 Security Logging & Alerting Failures | — | Alper | medium — 3 JS, 0 PS |
 | A10 Mishandling of Exceptional Conditions | Info disclosure via error messages | Elif | weak — 1 JS, 0 PS |
 
