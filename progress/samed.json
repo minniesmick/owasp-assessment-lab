@@ -1,0 +1,58 @@
+{
+  "member": "samed",
+  "saved_at": "2026-12-03T17:50:00",
+  "juice_shop_version": "20.2.0",
+  "continue_code": "3LoJQPqjanxml4MZ7NEG7nHecVS7QcloCLoCkXcg9dRyY5KkXpgW6wv8B2DO",
+  "solved_count": 7,
+  "solved": [
+    {
+      "key": "privacyPolicyChallenge",
+      "name": "Privacy Policy",
+      "category": "Miscellaneous",
+      "owasp": "-",
+      "difficulty": 1
+    },
+    {
+      "key": "misplacedIacFiles",
+      "name": "Misplaced IaC Files",
+      "category": "Security Misconfiguration",
+      "owasp": "A02",
+      "difficulty": 2
+    },
+    {
+      "key": "privacyPolicyProofChallenge",
+      "name": "Privacy Policy Inspection",
+      "category": "Security through Obscurity",
+      "owasp": "A02",
+      "difficulty": 3
+    },
+    {
+      "key": "hiddenImageChallenge",
+      "name": "Steganography",
+      "category": "Security through Obscurity",
+      "owasp": "A02",
+      "difficulty": 4
+    },
+    {
+      "key": "directoryListingChallenge",
+      "name": "Confidential Document",
+      "category": "Sensitive Data Exposure",
+      "owasp": "A04",
+      "difficulty": 1
+    },
+    {
+      "key": "passwordHashLeakChallenge",
+      "name": "Password Hash Leak",
+      "category": "Sensitive Data Exposure",
+      "owasp": "A04",
+      "difficulty": 2
+    },
+    {
+      "key": "weirdCryptoChallenge",
+      "name": "Weird Crypto",
+      "category": "Cryptographic Issues",
+      "owasp": "A04",
+      "difficulty": 2
+    }
+  ]
+}
