@@ -1,0 +1,128 @@
+{
+  "member": "altay",
+  "saved_at": "2026-12-03T19:20:23",
+  "juice_shop_version": "20.2.0",
+  "continue_code": "D3aJd9ot7U2CoiaSpIZsbqul8cEni17uXQFY6fZ5S6XuDbco3FNEtER0BVPe",
+  "solved_count": 17,
+  "solved": [
+    {
+      "key": "deprecatedInterfaceChallenge",
+      "name": "Deprecated Interface",
+      "category": "Security Misconfiguration",
+      "owasp": "A02",
+      "difficulty": 2
+    },
+    {
+      "key": "jwtForgedChallenge",
+      "name": "Forged Signed JWT",
+      "category": "Vulnerable Components",
+      "owasp": "A03",
+      "difficulty": 6
+    },
+    {
+      "key": "typosquattingAngularChallenge",
+      "name": "Frontend Typosquatting",
+      "category": "Vulnerable Components",
+      "owasp": "A03",
+      "difficulty": 5
+    },
+    {
+      "key": "typosquattingNpmChallenge",
+      "name": "Legacy Typosquatting",
+      "category": "Vulnerable Components",
+      "owasp": "A03",
+      "difficulty": 4
+    },
+    {
+      "key": "supplyChainAttackChallenge",
+      "name": "Supply Chain Attack",
+      "category": "Vulnerable Components",
+      "owasp": "A03",
+      "difficulty": 5
+    },
+    {
+      "key": "jwtUnsignedChallenge",
+      "name": "Unsigned JWT",
+      "category": "Vulnerable Components",
+      "owasp": "A03",
+      "difficulty": 5
+    },
+    {
+      "key": "vulnerableDockerImageChallenge",
+      "name": "Vulnerable Infrastructure",
+      "category": "Vulnerable Components",
+      "owasp": "A03",
+      "difficulty": 3
+    },
+    {
+      "key": "knownVulnerableComponentChallenge",
+      "name": "Vulnerable Library",
+      "category": "Vulnerable Components",
+      "owasp": "A03",
+      "difficulty": 4
+    },
+    {
+      "key": "registerAdminChallenge",
+      "name": "Admin Registration",
+      "category": "Improper Input Validation",
+      "owasp": "A06",
+      "difficulty": 3
+    },
+    {
+      "key": "captchaBypassChallenge",
+      "name": "CAPTCHA Bypass",
+      "category": "Broken Anti Automation",
+      "owasp": "A06",
+      "difficulty": 3
+    },
+    {
+      "key": "freeDeluxeChallenge",
+      "name": "Deluxe Fraud",
+      "category": "Improper Input Validation",
+      "owasp": "A06",
+      "difficulty": 3
+    },
+    {
+      "key": "emptyUserRegistration",
+      "name": "Empty User Registration",
+      "category": "Improper Input Validation",
+      "owasp": "A06",
+      "difficulty": 2
+    },
+    {
+      "key": "negativeOrderChallenge",
+      "name": "Payback Time",
+      "category": "Improper Input Validation",
+      "owasp": "A06",
+      "difficulty": 3
+    },
+    {
+      "key": "passwordRepeatChallenge",
+      "name": "Repetitive Registration",
+      "category": "Improper Input Validation",
+      "owasp": "A06",
+      "difficulty": 1
+    },
+    {
+      "key": "uploadSizeChallenge",
+      "name": "Upload Size",
+      "category": "Improper Input Validation",
+      "owasp": "A06",
+      "difficulty": 3
+    },
+    {
+      "key": "uploadTypeChallenge",
+      "name": "Upload Type",
+      "category": "Improper Input Validation",
+      "owasp": "A06",
+      "difficulty": 3
+    },
+    {
+      "key": "zeroStarsChallenge",
+      "name": "Zero Stars",
+      "category": "Improper Input Validation",
+      "owasp": "A06",
+      "difficulty": 1
+    }
+  ]
+}
