@@ -6,6 +6,7 @@ import type { Member } from '../lib/types'
 import { EmptyState, GuideLink, Meter, Monogram, OwaspTag, PageHeader, Section } from '../components/ui'
 import { ActivityItem } from '../components/ActivityItem'
 import { SeverityRing } from '../components/SeverityRing'
+import { DiagramFrame } from '../components/DiagramFrame'
 
 export function TeamPage() {
   const data = useData()
@@ -34,6 +35,15 @@ export function TeamPage() {
           <MemberPanel key={m.id} member={m} />
         ))}
       </div>
+
+      <Section title="Who covers what" id="who-covers-what">
+        <DiagramFrame
+          file="team-coverage.html"
+          title="Who covers what"
+          tall
+          lead="Each member and the OWASP categories they own, with the findings written and the challenges solved so far. A snapshot of 17 December; the cards above are live."
+        />
+      </Section>
 
       <Section
         title="Recent activity"

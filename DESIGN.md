@@ -43,4 +43,6 @@ The dashboard treats the assessment as an evidence room. Replaces the visual dir
   (`#/map?diagram=<id>`): attack chain, four ways to become administrator, what a stranger can read, where input turns into a
   command, password-reset takeover. The list and the findings each one shows live in `lib/diagrams.ts`; finding pages link back to the
   diagrams they appear in. Every box is a finding confirmed in the lab; chains are labelled possible, not run end to end.
+- **Team and Coverage diagrams:** `team-coverage.html` (who owns which categories, generated from `data.json` as a dated snapshot) and
+  `how-coverage.html` (from a solved challenge to a reviewed finding), embedded with `components/DiagramFrame.tsx`.
 

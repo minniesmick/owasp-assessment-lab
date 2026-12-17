@@ -299,3 +299,4 @@
 .seen-in h2 { font-size: var(--text-md); margin-bottom: var(--space-2); }
 .seen-in ul { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .seen-in a { font-weight: 600; }
+.chain__frame--tall { height: clamp(34rem, 86vh, 56rem); }
