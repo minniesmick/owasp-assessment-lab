@@ -65,8 +65,35 @@ SQL syntax in the email field.
 Use parameterized queries or the ORM's replacement mechanism instead of building the SQL string from input.
 Validate the email format on the server, and return a generic error message without database details.
 
+**Root cause:** The login handler builds its SQL statement by inserting the `email` value directly into the query
+text, so a quote ends the string literal and `--` comments out the password condition.
+
+**Fix:**
+- Pass `email` and the password hash as bound values (Sequelize `replacements` or `bind`) or use the model API.
+- Reject an `email` that is not a string in email format with `400` before any query.
+- Answer every failure with a generic `401 Invalid email or password`, never with `SequelizeDatabaseError` text.
+- Log in only when exactly one user matches, never "the first returned row".
+
+Example (illustrative, not a patch of Juice Shop's source):
+```js
+const user = await sequelize.query(
+  'SELECT * FROM Users WHERE email = :email AND password = :hash AND deletedAt IS NULL',
+  { replacements: { email, hash: hashPassword(password) }, model: User, plain: true }
+)
+if (!user) return res.status(401).send('Invalid email or password')
+```
+
+**Defence in depth:**
+- Alert on SQL syntax (`'`, `--`, `OR 1=1`) in `email` and rate-limit `/rest/user/login`.
+- Require TOTP for administrator accounts, so a bypassed password check alone gives no admin session.
+
+**Verify the fix:**
+1. Repeat the request with `{"email":"' OR 1=1--","password":"test"}`. Expected: `401`, no token, no `umail`.
+2. Send a single quote as the email. Expected: a generic `400`/`401`, no `SQLITE_ERROR`; valid logins still work.
+
 ## References
 - OWASP Top 10:2025 – A05 Injection
 - CWE-89: Improper Neutralization of Special Elements used in an SQL Command
 - MITRE ATT&CK T1190 Exploit Public-Facing Application (tactic: Initial Access): https://attack.mitre.org/techniques/T1190/
 - OWASP SQL Injection Prevention Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html
+- OWASP ASVS 5.0 – V1 Encoding and Sanitization

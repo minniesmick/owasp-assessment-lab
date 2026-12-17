@@ -61,9 +61,36 @@ SQL keywords such as `UNION SELECT` and `sqlite_master` in request parameters.
 Use parameterized queries for the search term. Return a generic error message without database details, and give
 the application's database account only the access it needs.
 
+**Root cause:** The search handler inserts the `q` value into the SQL `LIKE` pattern by string concatenation, so
+`'))` closes the string and both parentheses and the appended `UNION SELECT ... FROM sqlite_master` runs.
+
+**Fix:**
+- Bind the search term as a parameter and build the `%...%` wildcard in code, not in the SQL text (Sequelize
+  `replacements`, or `Op.like` through the model API).
+- Accept `q` only as a string of limited length (e.g. 100 characters).
+- Return a generic error without `SQLITE_ERROR` text when the query fails.
+
+Example (illustrative, not a patch of Juice Shop's source):
+```js
+const q = String(req.query.q ?? '').slice(0, 100)
+const products = await sequelize.query(
+  'SELECT * FROM Products WHERE (name LIKE :pattern OR description LIKE :pattern) AND deletedAt IS NULL',
+  { replacements: { pattern: `%${q}%` }, model: Product, mapToModel: true }
+)
+```
+
+**Defence in depth:**
+- Return only known product fields with their expected types; the schema text came back in the numeric `id` field.
+- Alert on `UNION SELECT` and `sqlite_master` in request parameters.
+
+**Verify the fix:**
+1. Open `/rest/products/search?q='))`. Expected: an empty result or generic error, no `SQLITE_ERROR`.
+2. Repeat the `UNION SELECT` request. Expected: no row contains `CREATE TABLE`; a search for `apple` still works.
+
 ## References
 - OWASP Top 10:2025 – A05 Injection
 - CWE-89: Improper Neutralization of Special Elements used in an SQL Command
 - MITRE ATT&CK T1190 Exploit Public-Facing Application (tactic: Initial Access): https://attack.mitre.org/techniques/T1190/
 - MITRE ATT&CK T1213.006 Data from Information Repositories: Databases (tactic: Collection): https://attack.mitre.org/techniques/T1213/006/
 - OWASP SQL Injection Prevention Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html
+- OWASP ASVS 5.0 – V1 Encoding and Sanitization

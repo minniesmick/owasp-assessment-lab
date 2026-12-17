@@ -59,7 +59,34 @@ Make each CAPTCHA single-use: invalidate the `captchaId` immediately after the f
 it a short expiry. Never return the expected answer to the client. Layer server-side rate limiting on the feedback
 endpoint so automation is throttled even if a token check is bypassed.
 
+**Root cause:** the feedback handler checks the `captchaId`/answer pair but never consumes it, so the same solved
+CAPTCHA stays valid indefinitely; `GET /rest/captcha` also returns the expected answer to the client.
+
+**Fix:**
+- Verify and delete the CAPTCHA record in one atomic step, so a `captchaId` can pass exactly once.
+- Give each CAPTCHA a short expiry (a few minutes) and bind it to the session that requested it.
+- Stop returning the answer from `GET /rest/captcha`; serve only the challenge (e.g. as an image).
+
+Example (illustrative, not a patch of Juice Shop's source):
+```js
+// verify and consume together: a second use finds nothing to delete
+const deleted = await CaptchaModel.destroy({ where: {
+  captchaId: req.body.captchaId,
+  answer: req.body.captcha,
+  createdAt: { [Op.gt]: new Date(Date.now() - 5 * 60 * 1000) }
+} })
+if (deleted !== 1) return res.status(401).json({ error: 'Wrong or expired CAPTCHA' })
+```
+
+**Defence in depth:**
+- Rate-limit `POST /api/Feedbacks` per IP and per account, and alert on bursts of submissions.
+
+**Verify the fix:**
+1. Repeat the 12-request loop with one `captchaId`: only the first returns `201`, the rest return `401`.
+2. `GET /rest/captcha` no longer contains an `answer` field.
+
 ## References
 - OWASP Top 10:2025 – A06 Insecure Design
 - CWE-799: Improper Control of Interaction Frequency
 - OWASP Automated Threats to Web Applications (OAT) / anti-automation guidance: https://owasp.org/www-project-automated-threats-to-web-applications/
+- OWASP ASVS 5.0 – V2 Validation and Business Logic

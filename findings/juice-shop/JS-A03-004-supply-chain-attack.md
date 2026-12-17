@@ -61,7 +61,28 @@ Pin to known-good versions via an integrity-checked lockfile, rotate any npm/CI 
 exposed, and run builds with least-privilege, short-lived tokens that cannot publish. Use a vetting proxy/registry so
 a newly compromised upstream version is not pulled automatically.
 
+**Root cause:** the build trusts whatever version the registry serves for a transitive dev dependency, and build
+environments hold long-lived npm tokens that a compromised package such as `eslint-scope` 3.7.2 can read and exfiltrate.
+
+**Fix:**
+- Confirm the lockfile never resolves the malicious `eslint-scope` 3.7.2; if it does, force a clean version with an
+  `overrides` entry and regenerate the lockfile.
+- Treat any build that installed it as an incident: revoke and reissue every npm and CI token present on that machine.
+- Give CI read-only, short-lived tokens; publish only from a separate, protected job with a granular token and 2FA.
+
+**Defence in depth:**
+- Keep no `~/.npmrc` publish token on developer or build machines, and enable secret scanning on the repository.
+- Subscribe to advisory feeds so a newly compromised upstream version is blocked at the mirror before it is pulled.
+
+**Verify the fix:**
+1. `npm ls eslint-scope` lists no 3.7.2 instance.
+2. `npm whoami` with each old token fails after rotation.
+3. A `npm publish` attempt using the CI build token is refused by the registry.
+
 ## References
 - OWASP Top 10:2025 – A03 Software Supply Chain Failures
 - CWE-1357: Reliance on Insufficiently Trustworthy Component
 - npm advisory: eslint-scope compromised package (2018-07-12)
+- OWASP Software Supply Chain Security Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Software_Supply_Chain_Security_Cheat_Sheet.html
+- OWASP Secrets Management Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html
+- OWASP ASVS 5.0 – V15 Secure Coding and Architecture

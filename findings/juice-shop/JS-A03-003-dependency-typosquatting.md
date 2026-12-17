@@ -66,7 +66,34 @@ Install only from vetted package names, enable lockfile integrity verification, 
 that mirrors approved packages. Review dependency additions in code review specifically for look-alike names, and
 remove the imposter packages (`epilogue-js`, `ngy-cookie`) in favour of the genuine ones.
 
+**Root cause:** dependency names are added without verification, so the look-alike packages `epilogue-js` (backend)
+and `ngy-cookie` (frontend) entered the manifests and nothing in review or CI checked them against the intended ones.
+
+**Fix:**
+- Replace `epilogue-js` with the genuine `epilogue` (or its maintained successor `finale-rest`) and `ngy-cookie` with
+  `ngx-cookie`, then regenerate both lockfiles.
+- Install only with `npm ci` from the committed lockfile, so names, versions and integrity hashes cannot change
+  silently.
+- Resolve packages through a vetted internal mirror and require a reviewer sign-off (e.g. CODEOWNERS on `package.json`)
+  for every new dependency.
+
+Example (illustrative, not a patch of Juice Shop's source):
+```ini
+# .npmrc – pull only through the vetted mirror and skip install-time scripts
+registry=https://npm-mirror.internal.example/
+ignore-scripts=true
+```
+
+**Defence in depth:**
+- Run builds without access to production secrets, so a malicious install script has little to steal.
+
+**Verify the fix:**
+1. `npm ls epilogue-js` (backend) and `npm ls ngy-cookie` (frontend) return no results.
+2. Both lockfiles list only the genuine package names with `integrity` hashes, and `npm ci` succeeds against the mirror.
+
 ## References
 - OWASP Top 10:2025 – A03 Software Supply Chain Failures
 - CWE-829: Inclusion of Functionality from Untrusted Control Sphere
 - OWASP Software Component Verification Standard (SCVS): https://owasp.org/www-project-software-component-verification-standard/
+- OWASP Software Supply Chain Security Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Software_Supply_Chain_Security_Cheat_Sheet.html
+- OWASP ASVS 5.0 – V15 Secure Coding and Architecture

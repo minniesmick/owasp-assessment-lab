@@ -65,7 +65,34 @@ Validate quantity as a positive integer on both add and update routes, and rejec
 is not positive. Make the membership upgrade depend on a server-verified successful payment, defaulting to "not
 upgraded" whenever no valid payment path was completed. Enforce these invariants server-side, independent of the client.
 
+**Root cause:** the server never enforces the shop's economic invariants: `PUT /api/BasketItems/:id` accepts any
+quantity, checkout trusts the stored total, and `POST /rest/deluxe-membership` grants the upgrade when no payment
+branch runs (fail-open).
+
+**Fix:**
+- Accept `quantity` only as an integer from 1 to a sane maximum on both the add and the update route.
+- At checkout, recompute the total from database prices and reject the order if the total is not positive.
+- Make the membership upgrade fail-closed: require a known `paymentMode`, complete the payment server-side, and upgrade
+  only after it succeeds.
+
+Example (illustrative, not a patch of Juice Shop's source):
+```js
+// deluxe upgrade: deny unless a payment was actually completed
+const paid = await chargeForMembership(user, req.body.paymentMode)   // returns false for missing/unknown mode
+if (!paid) return res.status(402).json({ status: 'error', error: 'Payment required' })
+await user.update({ role: 'deluxe' })
+```
+
+**Defence in depth:**
+- Alert on orders with a zero or negative total and reconcile membership upgrades against recorded payments.
+
+**Verify the fix:**
+1. Repeat `PUT /api/BasketItems/<itemId> {"quantity":-200}`: the response is `400` and the quantity is unchanged.
+2. Repeat `POST /rest/deluxe-membership {}`: the response is an error, no deluxe token is issued and the role stays.
+
 ## References
 - OWASP Top 10:2025 – A06 Insecure Design
 - CWE-840: Business Logic Errors
 - OWASP Testing Guide: Business Logic Testing: https://owasp.org/www-project-web-security-testing-guide/
+- OWASP Abuse Case Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Abuse_Case_Cheat_Sheet.html
+- OWASP ASVS 5.0 – V2 Validation and Business Logic

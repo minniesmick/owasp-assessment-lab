@@ -56,8 +56,29 @@ per-account, since a shared weak pattern across accounts means a single research
 Same as `JS-A07-002`: remove or restrict security questions to non-discoverable, user-chosen content; prefer
 expiring reset links/codes with rate limiting; enable two-factor authentication on accounts that support it.
 
+**Root cause:** The same design flaw as `JS-A07-002` (a knowledge-based answer as the only reset factor), applied in
+the seed data to several accounts whose answers are publicly researchable.
+
+**Fix:**
+- Apply the emailed, single-use, expiring reset token from `JS-A07-002` to every account, so the fix covers
+  `bender@juice-sh.op` and all other seeded users at once rather than one account at a time.
+- Audit the seed data as a set: remove the stored security answers for seeded accounts and require a password change
+  for them on first deployment.
+- While answers still exist, store them hashed like passwords and rate-limit attempts, so a word list of fan-wiki
+  answers such as `Stop'n'Drop` cannot be tried quickly.
+
+**Defence in depth:**
+- Alert when one source makes reset attempts against several different accounts in a short time, a sign of someone
+  working through a list of trivia answers.
+
+**Verify the fix:**
+1. Repeat steps 1–4 with `Stop'n'Drop`: the password is not changed, and only an emailed reset link is offered.
+2. Repeat the same test for `jim@juice-sh.op` with `Samuel`: same result, which confirms the fix is not
+   account-specific.
+
 ## References
 - OWASP Top 10:2025 – A07 Authentication Failures
 - CWE-640: Weak Password Recovery Mechanism for Forgotten Password
 - Related finding: `JS-A07-002` (same weakness class, different account)
 - OWASP Forgot Password Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html
+- OWASP ASVS 5.0 – V6 Authentication

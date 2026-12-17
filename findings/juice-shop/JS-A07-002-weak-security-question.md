@@ -63,7 +63,35 @@ discoverable and are unique per user (never a fixed, guessable list). Prefer ema
 with expiry, combined with rate limiting on reset attempts, and offer two-factor authentication (already present
 elsewhere in this app) as an additional safeguard on sensitive accounts.
 
+**Root cause:** The reset flow accepts the answer to a fixed knowledge-based question as the only proof of identity,
+and that answer is public trivia, so it works like a password anyone can look up.
+
+**Fix:**
+- Replace the question with a single-use random reset token sent to the account's email address, valid for a short
+  time (e.g. 15–30 minutes), stored only as a hash and invalidated after use or a newer request.
+- If questions must stay for a transition period, use them only as an extra check on top of the emailed token,
+  never on their own.
+- Rate-limit reset attempts per account and per source IP, and after a successful reset notify the user and end all
+  existing sessions.
+
+Example (illustrative, not a patch of Juice Shop's source):
+```js
+const token = crypto.randomBytes(32).toString('hex')
+const tokenHash = crypto.createHash('sha256').update(token).digest('hex')   // only the hash is stored
+await ResetTokenModel.create({ UserId: user.id, tokenHash, expiresAt: Date.now() + 15 * 60 * 1000 })
+await sendResetMail(user.email, token)
+```
+
+**Defence in depth:**
+- Ask for the 2FA code during the reset when the account has it enabled.
+
+**Verify the fix:**
+1. Repeat steps 1–4: answering `Samuel` no longer changes the password; the flow only sends a link to the account's
+   email.
+2. Use an expired or already-used reset link: it is rejected.
+
 ## References
 - OWASP Top 10:2025 – A07 Authentication Failures
 - CWE-640: Weak Password Recovery Mechanism for Forgotten Password
 - OWASP Forgot Password Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html
+- OWASP ASVS 5.0 – V6 Authentication

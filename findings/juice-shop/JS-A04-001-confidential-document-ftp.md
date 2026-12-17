@@ -75,9 +75,38 @@ all. If a document has to be shared online, put it behind authentication and acc
 documents encrypted. See the OWASP Cryptographic Storage Cheat Sheet and the OWASP Web Security Testing Guide test
 for file and directory enumeration.
 
+**Root cause:** Internal documents are kept in a folder (`/ftp`) that the web server publishes with directory listing
+enabled and no authentication, so a confidential file is one guessable URL away.
+
+**Fix:**
+- Move `acquisitions.md` and the other internal files in the listing (`*.bak` files, `incident-support.kdbx`,
+  `encrypt.pyc`, `quarantine/`) to storage the web process does not serve.
+- Turn off the listing for `/ftp/` and serve only an explicit allowlist of public files, such as `legal.md`.
+- If internal documents must be downloadable, serve them through a route that checks the user's session and role,
+  and keep confidential ones encrypted at rest.
+
+Example (illustrative, not a patch of Juice Shop's source):
+```js
+const PUBLIC_FILES = new Set(['legal.md'])
+app.get('/ftp/:file', (req, res) => {
+  if (!PUBLIC_FILES.has(req.params.file)) return res.status(404).end()
+  res.sendFile(req.params.file, { root: path.resolve('ftp') })
+})
+```
+
+**Defence in depth:**
+- Label confidential documents and add a release check that fails if a labelled file appears under a public path.
+- Alert on requests for `/ftp/` itself and for files outside the allowlist.
+
+**Verify the fix:**
+1. Repeat step 3: `/ftp/` returns 403/404 and no file listing.
+2. Repeat step 4: `/ftp/acquisitions.md` returns 404 without login, while the `legal.md` link from About Us still
+   works.
+
 ## References
 - OWASP Top 10:2025 – A04 Cryptographic Failures (Juice Shop category "Sensitive Data Exposure", mapped in
   `docs/owasp-mapping.md`)
 - CWE-548: Exposure of Information Through Directory Listing
 - OWASP Cryptographic Storage Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html
 - OWASP WSTG – Review Old Backup and Unreferenced Files for Sensitive Information (WSTG-CONF-04)
+- OWASP ASVS 5.0 – V14 Data Protection

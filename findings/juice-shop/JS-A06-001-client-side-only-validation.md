@@ -71,7 +71,34 @@ Enforce every validation rule on the server as the authoritative check: reject e
 password-confirmation match server-side, and constrain the rating to its allowed range (e.g. 1–5). Treat client-side
 validation purely as a UX convenience layered on top of server-side enforcement.
 
+**Root cause:** `POST /api/Users` and `POST /api/Feedbacks` persist the request body without their own validation,
+relying on the Angular form to enforce required fields, the password confirmation and the rating range.
+
+**Fix:**
+- Validate the body server-side before any write: `email` non-empty and well-formed, `password` non-empty and meeting
+  the length policy, `password === passwordRepeat`; answer `400` on failure.
+- Constrain `rating` to an integer from 1 to 5 on the feedback route.
+- Add the same constraints as model validators, so no other code path can store invalid rows.
+
+Example (illustrative, not a patch of Juice Shop's source):
+```js
+// Sequelize model constraints as a last line of defence
+rating: { type: DataTypes.INTEGER, allowNull: false, validate: { isInt: true, min: 1, max: 5 } },
+email:  { type: DataTypes.STRING, allowNull: false, unique: true, validate: { notEmpty: true, isEmail: true } },
+
+// registration route
+if (req.body.password !== req.body.passwordRepeat) return res.status(400).json({ error: 'Passwords do not match' })
+```
+
+**Defence in depth:**
+- Find and remove existing accounts with an empty email or password, and rate-limit registration.
+
+**Verify the fix:**
+1. Repeat the `rating: 0` request: the response is `400` and no feedback row is created.
+2. Repeat the mismatched-confirmation and the empty-email registrations: both return `400` and no account is created.
+
 ## References
 - OWASP Top 10:2025 – A06 Insecure Design
 - CWE-602: Client-Side Enforcement of Server-Side Security
 - OWASP Input Validation Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html
+- OWASP ASVS 5.0 – V2 Validation and Business Logic

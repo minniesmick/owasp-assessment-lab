@@ -66,7 +66,39 @@ On the server, before returning a basket, verify that `basket.UserId` equals the
 (from the verified token), and return `403 Forbidden` otherwise. Avoid using sequential, guessable numeric ids for
 resources that must stay private, or at minimum never skip the ownership check even when ids are sequential.
 
+**Root cause:** The `GET /rest/basket/:id` handler loads the basket by the id taken from the URL and only checks that
+the token is valid, never that the basket's `UserId` belongs to the authenticated user.
+
+**Fix:**
+- Look the basket up by id *and* `UserId` from the verified token; return 403 (or 404, so a foreign id looks like a
+  missing one) when nothing matches.
+- For the normal "my basket" case, resolve the basket from the token instead of a client-chosen id.
+- Apply the same owner-scoped lookup to every basket operation (adding items, checkout), not only reads.
+
+Example (illustrative, not a patch of Juice Shop's source):
+```js
+app.get('/rest/basket/:id', authenticated, async (req, res) => {
+  const basket = await BasketModel.findOne({
+    where: { id: req.params.id, UserId: req.user.id },   // owner comes from the verified token
+    include: [{ model: ProductModel, as: 'Products' }]
+  })
+  if (!basket) return res.status(404).json({ status: 'error' })
+  res.json({ status: 'success', data: basket })
+})
+```
+
+**Defence in depth:**
+- Alert when one session requests many different basket ids in a short time (enumeration).
+- Use random identifiers (UUIDs) so ids cannot be counted through if a check is missed later.
+
+**Verify the fix:**
+1. Repeat step 3 (`fetch('/rest/basket/2')` from the session of user `1`): the response is 403/404 and contains no
+   `Products` array.
+2. Repeat with two ordinary accounts, each requesting the other's basket id: same result; own baskets still load.
+
 ## References
 - OWASP Top 10:2025 – A01 Broken Access Control
 - CWE-639: Authorization Bypass Through User-Controlled Key
 - OWASP Insecure Direct Object Reference Prevention Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html
+- OWASP Authorization Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html
+- OWASP ASVS 5.0 – V8 Authorization

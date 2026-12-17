@@ -67,6 +67,32 @@ out of any directory the web server publishes. If the filter itself is still nee
 and normalised path only, and reject requests whose path contains a null byte or other control characters before
 any extension check runs.
 
+**Root cause:** The `/ftp` handler checks the extension on a different string from the one used to open the file
+(the null byte only takes effect after the check), and an internal detection rule sat in a publicly served folder.
+
+**Fix:**
+- Move `suspicious_errors.yml` and other internal configuration out of `/ftp` into a private rule repository.
+- Reject names containing a decoded null byte or other control character with `400` before any other check.
+- Run the extension check (or an allow-list of shared files) on the same decoded, normalised name that is opened.
+
+Example (illustrative, not a patch of Juice Shop's source):
+```js
+const name = path.basename(req.params.file)                // already URL-decoded by Express
+if (!/^[\w.-]+$/.test(name)) return res.status(400).end()  // rejects \0 and control characters
+if (!['.md', '.pdf'].includes(path.extname(name).toLowerCase())) return res.status(403).end()
+res.sendFile(path.join(FTP_DIR, name))
+```
+
+**Defence in depth:**
+- Alert on request paths containing `%00`, `%2500` or other encoded control characters.
+- Combine error-string rules with behavioural signals (e.g. bursts of `403`), so a leaked rule helps an attacker
+  less.
+
+**Verify the fix:**
+1. Open http://127.0.0.1:3000/ftp/suspicious_errors.yml%00.md. Expected: `400` or `404`, no YAML content.
+2. Open http://127.0.0.1:3000/ftp. Expected: `suspicious_errors.yml` is no longer listed.
+3. Open an allowed `.md` file from the listing. Expected: `200`.
+
 ## References
 - OWASP Top 10:2025 – A09 Security Logging & Alerting Failures
 - CWE-552: Files or Directories Accessible to External Parties
@@ -74,3 +100,4 @@ any extension check runs.
   approximate mapping for the extension-bypass technique, not the information disclosure itself:
   https://attack.mitre.org/techniques/T1036/005/
 - OWASP Logging Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html
+- OWASP ASVS 5.0 – V13 Configuration

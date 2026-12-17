@@ -66,9 +66,34 @@ log paths from clients that are not operators.
 Store log files outside every directory that the web server publishes, disable directory listing, and give access
 only through an authenticated operator tool. Keep sensitive values out of request addresses and logs.
 
+**Root cause:** The folder that holds the access logs is published by the web server with directory listing on
+and no authentication, so operator-only files are served as public static content.
+
+**Fix:**
+- Remove the public `/support/logs` route and its directory listing, including `audit.json`.
+- Write logs outside every served directory (e.g. `/var/log/juice-shop/`), readable only by the service account and
+  operators.
+- Give operators access through a central log platform with authentication, and mask sensitive query strings.
+
+Example (illustrative, not a patch of Juice Shop's source):
+```js
+// access logs go to a non-served path; no static or listing handler is mounted for it
+const accessLog = fs.createWriteStream('/var/log/juice-shop/access.log', { flags: 'a', mode: 0o640 })
+app.use(morgan('combined', { stream: accessLog }))
+```
+
+**Defence in depth:**
+- Alert on requests to `/support/logs` or other log paths from clients that are not operators.
+
+**Verify the fix:**
+1. Without logging in, open http://127.0.0.1:3000/support/logs. Expected: `404` (or `401`) and no directory listing.
+2. Request a known `access.log.<date>` and `/support/logs/audit.json` directly. Expected: `404`, no log lines.
+3. On the server, confirm that new requests are still logged at the new location.
+
 ## References
 - OWASP Top 10:2025 – A09 Security Logging & Alerting Failures
 - CWE-538: Insertion of Sensitive Information into Externally-Accessible File or Directory
 - MITRE ATT&CK T1654 Log Enumeration (tactic: Discovery); an approximate mapping, because ATT&CK describes this
   technique for an attacker who already has access to a system: https://attack.mitre.org/techniques/T1654/
 - OWASP Logging Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html
+- OWASP ASVS 5.0 – V16 Security Logging and Error Handling

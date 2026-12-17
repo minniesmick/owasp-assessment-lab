@@ -81,6 +81,34 @@ version or file system paths (in Express: a custom error handler and `NODE_ENV=p
 `X-Powered-By` style version banners. See the OWASP Error Handling Cheat Sheet and WSTG-INFO-08 (Fingerprint Web
 Application Framework).
 
+**Root cause:** The route relies on being unlinked (its path only "hidden" in `<span class="hot">` words) instead of an
+access check, and the default Express error handling sends the framework version and absolute file paths to the client.
+
+**Fix:**
+- Decide whether the route is needed: if not, remove it and the `hot` markers from the policy page; if it is, put it
+  behind the same authentication and authorisation middleware as other private resources.
+- Replace the default 404 and error handlers with custom ones that return a short generic page without paths, and run
+  the server with `NODE_ENV=production`.
+- Remove the version string (`Express ^4.22.1`) from error pages and disable the `X-Powered-By` header.
+
+Example (illustrative, not a patch of Juice Shop's source):
+```js
+app.disable('x-powered-by')
+app.use((req, res) => res.status(404).send('Not found'))   // after all routes
+app.use((err, req, res, next) => {
+  logger.error({ path: req.path, stack: err.stack })        // details stay in the server log
+  res.status(500).send('Something went wrong')
+})
+```
+
+**Defence in depth:**
+- Add content discovery (a ZAP spider or an ffuf word list run) to release checks, so unlinked routes are found before
+  an attacker finds them.
+
+**Verify the fix:**
+1. Repeat step 5 without a session: the response is 401/403 (or a plain 404 if the route was removed).
+2. Check the body and headers of that response: no Express version, no `/juice-shop/...` path and no `X-Powered-By`.
+
 ## References
 - OWASP Top 10:2025 – A02 Security Misconfiguration (Juice Shop category "Security through Obscurity", mapped in
   `data/juice-shop-challenges.json`)
@@ -89,3 +117,4 @@ Application Framework).
   general error-handling weakness is covered in JS-A10-001)
 - OWASP Error Handling Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html
 - OWASP WSTG – WSTG-INFO-08 Fingerprint Web Application Framework
+- OWASP ASVS 5.0 – V13 Configuration

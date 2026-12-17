@@ -65,7 +65,34 @@ Upgrade the component to a currently supported, patched release and keep it on a
 dependency and image scanning in CI so an out-of-date, vulnerable component fails the build rather than reaching
 production. Pin versions for reproducibility, but pair pinning with a regular, enforced update cadence.
 
+**Root cause:** the deployment pins its data store to MongoDB `4.4.29`, a release line that no longer receives
+security fixes, and nothing in the build or release process flags an outdated infrastructure component.
+
+**Fix:**
+- Move the data store to a currently supported MongoDB release line and record the new version in the SBOM.
+- Pin the image by tag *and* digest in the compose file, and let a bot (Dependabot/Renovate) propose updates so the
+  pin is refreshed on a fixed cadence instead of drifting.
+- Add an image-scanning step to CI that fails on HIGH/CRITICAL findings for every infrastructure image.
+
+Example (illustrative, not a patch of Juice Shop's source):
+```yaml
+# CI job: block the release if the data-store image has known serious issues
+- name: Scan data-store image
+  run: trivy image --exit-code 1 --severity HIGH,CRITICAL mongo:<supported-version>
+```
+
+**Defence in depth:**
+- Keep the database off the public network, require authentication, and give the application a least-privilege
+  database user, so an unpatched defect is harder to reach and less useful.
+
+**Verify the fix:**
+1. Inventory the running component (`docker image inspect` / SBOM) and confirm it is on a supported line, not 4.4.29.
+2. Run the CI image scan and confirm it exits 0. (The feedback-based challenge only checks report text, so it cannot
+   prove the fix on its own.)
+
 ## References
 - OWASP Top 10:2025 – A03 Software Supply Chain Failures
 - CWE-1395: Dependency on Vulnerable Third-Party Component
 - OWASP Dependency Management / Vulnerable and Outdated Components guidance: https://owasp.org/Top10/A06_2021-Vulnerable_and_Outdated_Components/
+- OWASP Vulnerable Dependency Management Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Vulnerable_Dependency_Management_Cheat_Sheet.html
+- OWASP ASVS 5.0 – V15 Secure Coding and Architecture

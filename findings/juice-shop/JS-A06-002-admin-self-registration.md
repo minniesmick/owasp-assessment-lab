@@ -59,7 +59,34 @@ Never accept `role`/privilege attributes from the client. Set the role server-si
 `customer`) on self-registration and bind only an explicit allow-list of fields from the request. Grant elevated
 roles exclusively through an authenticated, authorized administrative path with its own audit trail.
 
+**Root cause:** the public `POST /api/Users` handler maps the whole request body onto the user record, so the
+client-supplied `role` attribute is stored as-is (mass assignment of a privileged field).
+
+**Fix:**
+- Build the new user only from an allow-list of fields (`email`, `password`, `securityQuestion`, `securityAnswer`) and
+  ignore or reject anything else.
+- Always set `role` server-side to the default customer role on self-registration.
+- Change roles only through an authenticated admin endpoint that checks the caller's own role and logs the change.
+
+Example (illustrative, not a patch of Juice Shop's source):
+```js
+app.post('/api/Users', async (req, res) => {
+  const { email, password } = req.body              // allow-list; 'role' is never read
+  const user = await UserModel.create({ email, password, role: 'customer' })
+  res.status(201).json({ id: user.id, email: user.email, role: user.role })
+})
+```
+
+**Defence in depth:**
+- Alert when any account is created with, or changed to, an admin role, and review admin accounts regularly.
+
+**Verify the fix:**
+1. Repeat the registration with `"role":"admin"`: the account is created with `"role":"customer"` (or the request is
+   rejected with `400`), and it cannot reach admin-only functions.
+
 ## References
 - OWASP Top 10:2025 – A06 Insecure Design
 - CWE-269: Improper Privilege Management (mass assignment of a privileged field)
 - OWASP Mass Assignment Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Mass_Assignment_Cheat_Sheet.html
+- OWASP Authorization Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html
+- OWASP ASVS 5.0 – V8 Authorization

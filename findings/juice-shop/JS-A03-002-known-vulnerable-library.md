@@ -66,7 +66,36 @@ Upgrade `express-jwt` to a fixed, maintained release and always pass an explicit
 verifier. More broadly, gate merges on an automated dependency-audit step so a dependency with a known high-severity
 advisory cannot be introduced or left in place.
 
+**Root cause:** `package.json` pins `express-jwt` `0.1.3`, a release affected by CVE-2020-15084 (no mandatory
+algorithm allow-list), and no dependency-audit gate stops a known high-severity advisory from shipping.
+
+**Fix:**
+- Upgrade `express-jwt` to a current major release (6.0.0 and later make `algorithms` mandatory) and refresh the
+  lockfile with `npm install` followed by `npm ci` in CI.
+- Configure the middleware with the verification key and an explicit `algorithms` allow-list on every protected route.
+- Add `npm audit --audit-level=high` (or `osv-scanner`) as a required CI check so the build fails on such advisories.
+
+Example (illustrative, not a patch of Juice Shop's source):
+```js
+const { expressjwt } = require('express-jwt')
+app.use('/api', expressjwt({
+  secret: publicKey,          // RS256 verification key
+  algorithms: ['RS256'],      // explicit allow-list, never 'none'
+  credentialsRequired: true
+}))
+```
+
+**Defence in depth:**
+- Enable automated dependency-update PRs and track security-sensitive libraries (auth, crypto, parsers) in the SBOM.
+
+**Verify the fix:**
+1. `npm ls express-jwt` shows the upgraded version, not `0.1.3`.
+2. `npm audit --audit-level=high` exits 0.
+3. A request to a protected route with a token that has no valid signature returns `401`.
+
 ## References
 - OWASP Top 10:2025 – A03 Software Supply Chain Failures
 - CWE-1395: Dependency on Vulnerable Third-Party Component
 - CVE-2020-15084 – express-jwt authorization bypass
+- OWASP Vulnerable Dependency Management Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Vulnerable_Dependency_Management_Cheat_Sheet.html
+- OWASP ASVS 5.0 – V15 Secure Coding and Architecture

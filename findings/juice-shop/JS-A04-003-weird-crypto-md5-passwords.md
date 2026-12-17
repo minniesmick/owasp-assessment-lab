@@ -61,8 +61,38 @@ iteration count where FIPS is required), each with a unique salt per user. Migra
 re-hashing each password at the user's next successful login, and force a reset for accounts that do not log in.
 See the OWASP Password Storage Cheat Sheet.
 
+**Root cause:** The password hash function in `lib/insecurity.js` uses `crypto.createHash('md5')`, a fast,
+unsalted general-purpose hash, for storing passwords.
+
+**Fix:**
+- Replace it with a password hashing library, e.g. Argon2id with at least the cheat sheet's minimum parameters
+  (19 MiB memory, 2 iterations, parallelism 1), storing the full encoded string with its salt and parameters.
+- Change the login check to load the user by email and verify the password in code with the library's `verify`
+  function; a salted hash can no longer be matched inside the SQL query.
+- Protect existing records at once by wrapping them (`argon2id(md5_hash)`), then re-hash the plain password at each
+  user's next successful login.
+
+Example (illustrative, not a patch of Juice Shop's source):
+```js
+const argon2 = require('argon2')
+const hashPassword = plain =>
+  argon2.hash(plain, { type: argon2.argon2id, memoryCost: 19456, timeCost: 2, parallelism: 1 })
+const checkPassword = (plain, stored) =>
+  argon2.verify(stored, plain)   // salt and parameters are read from the stored string
+```
+
+**Defence in depth:**
+- Close the paths that leak hashes (`JS-A04-002`, `JS-A05-004`).
+- Reject new passwords that appear on common or breached password lists, so cracking stays expensive.
+
+**Verify the fix:**
+1. Register two test accounts with the same password and read their stored values: both start with `$argon2id$` and
+   differ from each other.
+2. Log in with the right and a wrong password: login succeeds and fails as before.
+
 ## References
 - OWASP Top 10:2025 – A04 Cryptographic Failures
 - CWE-916: Use of Password Hash With Insufficient Computational Effort
 - CWE-328: Use of Weak Hash
 - OWASP Password Storage Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
+- OWASP ASVS 5.0 – V11 Cryptography

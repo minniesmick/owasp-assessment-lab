@@ -79,6 +79,32 @@ example, exclude it in the data model's default serialisation). Store passwords 
 such as Argon2id, scrypt or bcrypt instead of MD5. See the OWASP Password Storage Cheat Sheet and OWASP API Security
 Top 10 API3:2023 Broken Object Property Level Authorization.
 
+**Root cause:** `/rest/user/whoami` builds its response from whatever attribute names the `fields` parameter lists,
+with no allowlist, and the attribute it can expose is a fast, unsalted MD5 hash.
+
+**Fix:**
+- Check `fields` against a fixed allowlist (`id`, `email`, `lastLoginIp`, `profileImage`) and drop or reject
+  (`400`) anything else.
+- Exclude `password` and other secret columns from the user model's default serialisation (for example a Sequelize
+  default scope with `attributes: { exclude: ['password'] }`), so no endpoint can return it by accident.
+- Replace MD5 with Argon2id or bcrypt (see `JS-A04-003`), so any future leak is far less useful.
+
+Example (illustrative, not a patch of Juice Shop's source):
+```js
+const WHOAMI_FIELDS = ['id', 'email', 'lastLoginIp', 'profileImage']
+const asked = String(req.query.fields || '').split(',').filter(Boolean)
+const fields = asked.length ? asked.filter(f => WHOAMI_FIELDS.includes(f)) : WHOAMI_FIELDS
+res.json({ user: _.pick(user, fields) })   // 'password' can never be selected
+```
+
+**Defence in depth:**
+- Alert on `whoami` requests whose `fields` value contains `password` (see Detection).
+- Fix the XSS in `JS-A05-001`, the realistic way to call this endpoint with someone else's session.
+
+**Verify the fix:**
+1. Repeat step 4 (`?fields=id,email,password`): the response has no `password` key (or is `400`).
+2. Repeat step 3: the front end's normal `whoami` call still returns `id`, `email`, `lastLoginIp` and `profileImage`.
+
 ## References
 - OWASP Top 10:2025 – A04 Cryptographic Failures (Juice Shop category "Sensitive Data Exposure", mapped in
   `docs/owasp-mapping.md`)
@@ -86,3 +112,4 @@ Top 10 API3:2023 Broken Object Property Level Authorization.
 - CWE-916: Use of Password Hash With Insufficient Computational Effort
 - OWASP Password Storage Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
 - OWASP API Security Top 10 – API3:2023 Broken Object Property Level Authorization: https://owasp.org/API-Security/editions/2023/en/0xa3-broken-object-property-level-authorization/
+- OWASP ASVS 5.0 – V8 Authorization

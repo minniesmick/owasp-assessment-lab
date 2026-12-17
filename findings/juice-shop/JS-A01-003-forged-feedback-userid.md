@@ -74,7 +74,39 @@ authenticated session's user id against the `UserId` stored on each new record c
 Never accept an author or owner identifier from the request body for an authenticated write. Derive it server-side
 from the verified session/token on every create, and reject or ignore a client-supplied `UserId` for this endpoint.
 
+**Root cause:** The feedback create handler copies `UserId` from the request body (filled from the hidden
+`input#userId` field) into the stored record instead of taking the author from the authenticated session.
+
+**Fix:**
+- Remove the hidden `userId` input from the `#/contact` form; the client should not send an author at all.
+- On the server, overwrite (not just validate) `UserId` with the id from the verified token before saving, and store
+  `null` for anonymous feedback.
+- Build the new record from an explicit allowlist of fields (comment, rating, CAPTCHA answer) so no other
+  client-supplied column can be set either (mass assignment).
+
+Example (illustrative, not a patch of Juice Shop's source):
+```js
+feedbackRouter.post('/', optionalAuth, async (req, res, next) => {
+  try {
+    const { comment, rating } = req.body                  // allowlist: any UserId in the body is ignored
+    const UserId = req.user ? req.user.id : null          // author always comes from the verified token
+    const feedback = await FeedbackModel.create({ comment, rating, UserId })
+    res.status(201).json({ status: 'success', data: feedback })
+  } catch (err) { next(err) }
+})
+```
+
+**Defence in depth:**
+- Log a security event when a submitted `UserId` differs from the session's user id; that mismatch only happens through
+  tampering.
+
+**Verify the fix:**
+1. Repeat steps 3–4 (set the hidden field to `2`, or replay the request with `"UserId": 2`) and submit.
+2. Repeat step 6: the new entry is stored with `"UserId": 1`, the id of the submitting session, not `2`.
+
 ## References
 - OWASP Top 10:2025 – A01 Broken Access Control
 - CWE-639: Authorization Bypass Through User-Controlled Key
 - OWASP Insecure Direct Object Reference Prevention Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html
+- OWASP Mass Assignment Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Mass_Assignment_Cheat_Sheet.html
+- OWASP ASVS 5.0 – V8 Authorization
