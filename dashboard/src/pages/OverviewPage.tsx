@@ -38,8 +38,8 @@ export function OverviewPage() {
           {plural(data.findings.length, 'piece')} of evidence in <em>{withEvidence} of 10</em> OWASP categories
         </h1>
         <p>
-          OWASP Juice Shop v{data.juiceShopVersion}, assessed against the OWASP Top 10:2025.{' '}
-          {reviewed === 0 ? 'No finding has been reproduced by a second member yet.' : `${plural(reviewed, 'finding')} reproduced by a second member.`}
+          OWASP Juice Shop v{data.juiceShopVersion}, assessed against the OWASP Top 10:2025.
+          {reviewed > 0 && ` ${plural(reviewed, 'finding')} reproduced by a second member.`}
         </p>
       </header>
 
@@ -70,8 +70,10 @@ export function OverviewPage() {
                   {r.findings.length === 0 && <span className="zone__none">No evidence yet</span>}
                 </div>
                 <span className="zone__foot">
-                  <span>
-                    <span className="num">{r.solved}/{r.total}</span> solved
+                  <span className="zone__tally">
+                    <span className="num">{r.findings.length - r.writeups}</span> {r.findings.length - r.writeups === 1 ? 'finding' : 'findings'} ·{' '}
+                    <span className="num" title="Juice Shop challenges solved. One finding can cover several challenges.">{r.solved}/{r.total}</span> solved
+                    {r.writeups > 0 && <span className="zone__ps"> + {r.writeups} PortSwigger</span>}
                   </span>
                   <span>{r.owners.map((id) => memberName(data, id)).join(', ')}</span>
                 </span>
