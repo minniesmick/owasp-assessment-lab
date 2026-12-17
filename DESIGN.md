@@ -39,3 +39,8 @@ The dashboard treats the assessment as an evidence room. Replaces the visual dir
 - **Anatomy of a typical attack (Risk):** the eight CVSS answers across all findings as stacked bars, harmless (blue) to dangerous (red).
 - **Attack chain (Map):** a workflow diagram made with the archify skill, embedded from `dashboard/public/diagrams/attack-chain.html`.
   It chains five confirmed findings (look around, get in, damage) and is labelled as possible, not run end to end.
+- **Diagram gallery (Map):** five archify diagrams under `dashboard/public/diagrams/`, switched with a tab strip and the URL
+  (`#/map?diagram=<id>`): attack chain, four ways to become administrator, what a stranger can read, where input turns into a
+  command, password-reset takeover. The list and the findings each one shows live in `lib/diagrams.ts`; finding pages link back to the
+  diagrams they appear in. Every box is a finding confirmed in the lab; chains are labelled possible, not run end to end.
+

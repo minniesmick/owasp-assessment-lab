@@ -283,3 +283,19 @@
 /* ---------- Attack chain (archify diagram embedded as a frame) ---------- */
 .chain__lead { max-width: 70ch; margin-bottom: var(--space-4); color: var(--ink-2); }
 .chain__frame { display: block; width: 100%; height: clamp(26rem, 68vh, 44rem); border: 0; border-radius: 20px; background: var(--surface); box-shadow: var(--shadow-lift); }
+
+/* ---------- Diagram gallery ---------- */
+.gallery { display: grid; gap: var(--space-4); }
+.gallery__tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.gallery__tabs button { padding: 0.5rem 1rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--ink-2); font-weight: 650; transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), border-color 160ms var(--ease-out); }
+.gallery__tabs button:hover { background: var(--surface-hover); color: var(--ink); }
+.gallery__tabs button[aria-selected='true'] { background: var(--tape-yellow, var(--sev-medium)); border-color: transparent; color: oklch(0.2 0.06 282); }
+.gallery__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-3) var(--space-6); }
+.gallery__head .chain__lead { margin: 0; }
+.gallery__findings { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.gallery__findings a { display: inline-flex; align-items: center; gap: 0.45em; padding: 0.25rem 0.7rem; border: 1px solid color-mix(in oklch, var(--sev) 45%, var(--border)); border-radius: 999px; background: color-mix(in oklch, var(--sev) 10%, transparent); text-decoration: none; transition: transform 160ms var(--ease-out); }
+.gallery__findings a:hover { transform: translateY(-2px); }
+.seen-in { padding: var(--space-4) var(--space-5); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-lift); }
+.seen-in h2 { font-size: var(--text-md); margin-bottom: var(--space-2); }
+.seen-in ul { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.seen-in a { font-weight: 600; }

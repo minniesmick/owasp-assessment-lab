@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, Check, ExternalLink, X } from 'lucide-react'
 import { Marker, markerLabel } from '../components/Marker'
 import { CvssVisual } from '../components/CvssVisual'
+import { diagramsFor } from '../lib/diagrams'
 import { useData } from '../lib/data'
 import { memberName, STATUS_LABEL, STATUSES } from '../lib/derive'
 import { formatDate } from '../lib/format'
@@ -95,6 +96,19 @@ export function FindingDetailPage() {
             <CvssVisual finding={finding} />
             <code className="cvss__vector">{finding.cvssVector}</code>
           </section>
+
+          {diagramsFor(finding.id).length > 0 && (
+            <section className="seen-in" aria-labelledby="seen-in-title">
+              <h2 id="seen-in-title">Shown in diagrams</h2>
+              <ul>
+                {diagramsFor(finding.id).map((d) => (
+                  <li key={d.id}>
+                    <Link to={`/map?diagram=${d.id}`}>{d.title}</Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           <a className="source-link" href={finding.url} target="_blank" rel="noreferrer">
             View source file on GitHub <ExternalLink size={13} aria-hidden="true" />
