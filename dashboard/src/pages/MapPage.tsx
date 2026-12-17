@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Database, ExternalLink, User } from 'lucide-react'
+import { ArrowRight, Database, User } from 'lucide-react'
 import { useData } from '../lib/data'
 import { byRisk, SEVERITY_LABEL } from '../lib/derive'
 import { partOf, PARTS, reachesDatabase, type PartId } from '../lib/surface'
 import type { Finding } from '../lib/types'
 import { Marker, markerLabel } from '../components/Marker'
 import { SeverityBadge } from '../components/Severity'
+import { DiagramGallery } from '../components/DiagramGallery'
 import { PageHeader, Section } from '../components/ui'
 
 /** Where on the application the evidence sits: nodes of the system with the findings stood on them. */
@@ -144,26 +145,8 @@ export function MapPage() {
         </aside>
       </div>
 
-      <Section
-        title="How the findings chain together"
-        id="attack-chain"
-        meta={
-          <a className="text-link" href="./diagrams/attack-chain.html" target="_blank" rel="noreferrer">
-            Open full screen <ExternalLink size={13} aria-hidden="true" />
-          </a>
-        }
-      >
-        <p className="chain__lead">
-          Five confirmed findings, read in the order an attacker could use them: look around, get in, do damage. The chain is possible,
-          it was not run end to end.
-        </p>
-        <iframe
-          className="chain__frame"
-          src="./diagrams/attack-chain.html"
-          title="Diagram: how the confirmed findings chain into one attack"
-          loading="lazy"
-          sandbox="allow-scripts allow-same-origin"
-        />
+      <Section title="Attack diagrams" id="attack-chain">
+        <DiagramGallery />
       </Section>
     </>
   )
