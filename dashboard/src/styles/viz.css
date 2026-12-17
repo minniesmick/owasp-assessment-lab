@@ -1,0 +1,285 @@
+/* Charts and diagrams: the application map, OWASP wheel, severity rings, timeline, heat matrix and CVSS gauge. */
+
+/* ---------- Application map ---------- */
+.atlas { display: grid; grid-template-columns: minmax(0, 1fr) 21rem; gap: var(--space-6); align-items: start; }
+.atlas__map {
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 1000 / 700;
+  border-radius: 20px;
+  background-color: var(--bg-sunken);
+  background-image:
+    radial-gradient(60% 70% at 50% 0%, color-mix(in oklch, var(--uv) 24%, transparent), transparent 75%),
+    linear-gradient(var(--floor-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--floor-line) 1px, transparent 1px);
+  background-size: auto, 28px 28px, 28px 28px;
+  box-shadow: var(--shadow-lift), inset 0 0 0 1px var(--border);
+}
+.atlas__wires { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wire { fill: none; stroke: var(--border-strong); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.wire--flow { stroke: var(--fill); stroke-dasharray: 3 22; stroke-linecap: round; animation: flow 1.6s linear infinite; opacity: 0.85; }
+.wire--db { stroke: color-mix(in oklch, var(--sev-critical) 55%, var(--border-strong)); }
+.wire--db.wire--flow { stroke: var(--sev-critical); animation-duration: 1.1s; }
+@keyframes flow { to { stroke-dashoffset: -25; } }
+
+.atlas__visitor, .atlas__db {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.15cqw;
+  text-align: center;
+  color: var(--ink-2);
+  font-size: 1.25cqw;
+}
+.atlas__visitor { left: 1.5%; top: 40%; width: 13.5%; height: 18%; }
+.atlas__visitor strong, .atlas__db strong { color: var(--ink); font-size: 1.7cqw; font-stretch: 112%; }
+.atlas__db {
+  left: 74%; top: 34%; width: 23.5%; height: 28%;
+  border: 1.5px solid color-mix(in oklch, var(--sev-critical) 55%, var(--border-strong));
+  border-radius: 1.8cqw;
+  background: color-mix(in oklch, var(--sev-critical) 8%, var(--surface));
+}
+.atlas__db-count { color: var(--sev-critical); font-size: 3.6cqw; font-weight: 850; font-stretch: 125%; line-height: 1; margin-top: 0.4cqw; }
+.atlas__db-note { color: var(--ink-3); }
+
+.atlas__col, .atlas__side { position: absolute; inset: 0; pointer-events: none; }
+.atlas__col .node, .atlas__side .node { pointer-events: auto; }
+.node--a, .node--b, .node--c, .node--d { position: absolute; left: 34%; width: 31%; height: 20%; }
+.node--a { top: 4%; }
+.node--b { top: 27%; }
+.node--c { top: 50%; }
+.node--d { top: 73%; }
+.node--e, .node--f { position: absolute; left: 74%; width: 23.5%; height: 20%; }
+.node--e { top: 4%; border-style: dashed; }
+.node--f { top: 73%; }
+
+.node {
+  display: grid;
+  align-content: start;
+  gap: 0.35cqw;
+  padding: 1cqw 1.3cqw;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 1.5cqw;
+  background: var(--floor-zone);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 260ms var(--ease-out), box-shadow 260ms var(--ease-out), border-color 260ms var(--ease-out);
+}
+.node:not(.has-evidence) { border-style: dashed; opacity: 0.8; }
+.node.has-evidence { border-color: var(--sev); box-shadow: 0 0 0 1px color-mix(in oklch, var(--sev) 40%, transparent), 0 1.2cqw 2.6cqw -1cqw color-mix(in oklch, var(--sev) 55%, transparent); }
+.node:hover, .node.is-selected { transform: translateY(-0.4cqw) scale(1.015); }
+.node.is-selected { background: var(--surface-raised); }
+.node__head { display: flex; align-items: baseline; justify-content: space-between; gap: 1cqw; font-size: 1.65cqw; font-stretch: 112%; }
+.node__count { color: var(--ink-inverse); background: var(--sev, var(--ink-3)); padding: 0 0.9cqw; border-radius: 99px; font-weight: 800; font-size: 1.35cqw; line-height: 1.25; }
+.node:not(.has-evidence) .node__count { background: var(--track); color: var(--ink-3); }
+.node__caption { color: var(--ink-3); font-size: 1.1cqw; line-height: 1.3; }
+.node__markers { display: flex; flex-wrap: wrap; gap: 0.1cqw; align-items: flex-end; margin-top: 0.1cqw; }
+.node__marker { display: grid; animation: drop 620ms var(--ease-out) backwards; }
+.node__marker .marker { width: 3cqw; height: 3cqw; }
+.node__none { color: var(--ink-3); font-size: 1.1cqw; }
+
+.atlas__panel {
+  position: sticky;
+  top: calc(var(--topbar-h) + var(--space-4));
+  padding: var(--space-5);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: var(--shadow-lift);
+  animation: tag-in 300ms var(--ease-out);
+}
+.atlas__panel h2 { font-size: 1.375rem; font-weight: 800; }
+.atlas__list { display: grid; gap: var(--space-2); margin: var(--space-4) 0 0; padding: 0; list-style: none; max-height: 26rem; overflow: auto; }
+.atlas__list a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'id sev arrow' 'title title title';
+  gap: 2px var(--space-3);
+  align-items: center;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  text-decoration: none;
+  transition: transform 200ms var(--ease-out), background-color 200ms var(--ease-out);
+}
+.atlas__list a:hover { transform: translateX(3px); background: var(--surface-hover); }
+.atlas__list .mono { grid-area: id; color: var(--ink-3); }
+.atlas__list .sev-badge { grid-area: sev; justify-self: start; }
+.atlas__list svg { grid-area: arrow; }
+.atlas__title { grid-area: title; font-size: var(--text-sm); }
+.atlas__legend { margin-top: var(--space-4); font-size: var(--text-xs); }
+
+/* ---------- OWASP wheel ---------- */
+.wheel { display: grid; grid-template-columns: minmax(0, 28rem) minmax(0, 1fr); align-items: center; gap: var(--space-8); margin: 0 0 var(--space-10); padding: var(--space-6) var(--space-8); border-radius: 22px; background: var(--surface); box-shadow: var(--shadow-lift); }
+.wheel__chart { display: grid; justify-items: center; }
+.wheel svg { width: 100%; height: auto; overflow: visible; }
+.wheel__side { display: grid; gap: var(--space-4); }
+.wheel__legend { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.wheel__legend button { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr) auto; align-items: baseline; gap: var(--space-3); width: 100%; padding: var(--space-2) var(--space-3); border: 0; border-radius: var(--radius-md); background: none; text-align: start; transition: background-color 160ms var(--ease-out); }
+.wheel__legend li.is-hover button, .wheel__legend button:hover { background: var(--surface-hover); }
+.wheel__legend-code { font-weight: 850; font-stretch: 125%; }
+.wheel__legend-name { color: var(--ink-2); }
+.wheel__legend-n { font-weight: 800; min-width: 1.6rem; text-align: center; padding: 0 0.4rem; border-radius: 99px; background: var(--surface-raised); }
+.wheel__hint { min-height: 2.6rem; font-size: var(--text-sm); }
+.wheel__hub { fill: var(--bg-sunken); stroke: var(--border); }
+.wheel__zone { fill: color-mix(in oklch, var(--surface-raised) 70%, transparent); stroke: var(--border); transition: fill 200ms var(--ease-out), stroke 200ms var(--ease-out); }
+.wheel__seg:not(.has-evidence) .wheel__zone { fill: none; stroke-dasharray: 4 5; }
+.wheel__seg { cursor: pointer; outline: none; }
+.wheel__seg:hover .wheel__zone, .wheel__seg.is-hover .wheel__zone { fill: var(--surface-hover); stroke: var(--border-strong); }
+.wheel__seg:focus-visible .wheel__zone { stroke: var(--focus); stroke-width: 2.5; }
+.wheel__block { fill: var(--sev); transform-box: view-box; transform-origin: 50% 50%; animation: wheel-in 700ms var(--ease-out) backwards; transition: filter 200ms; }
+.wheel__seg.is-hover .wheel__block { filter: brightness(1.15) drop-shadow(0 0 6px color-mix(in oklch, var(--sev) 60%, transparent)); }
+@keyframes wheel-in { from { opacity: 0; transform: scale(0.82); } }
+.wheel__track { fill: var(--track); }
+.wheel__fill { fill: var(--fill); }
+.wheel__code { fill: var(--ink-2); font: 800 17px var(--font-sans); font-stretch: 125%; }
+.wheel__seg.has-evidence .wheel__code, .wheel__seg.is-hover .wheel__code { fill: var(--ink); }
+.wheel__total { fill: var(--ink); font: 850 60px var(--font-sans); font-stretch: 125%; }
+.wheel__unit { fill: var(--ink-3); font: 600 15px var(--font-sans); }
+
+/* ---------- Severity ring ---------- */
+.member__head { grid-template-columns: auto minmax(0, 1fr) auto; }
+.ring { flex: none; margin-left: auto; }
+.ring__track { fill: none; stroke: var(--track); stroke-width: 11; }
+.ring__seg { fill: none; stroke: var(--sev); stroke-width: 11; stroke-linecap: butt; animation: ring-in 800ms var(--ease-out) backwards; }
+@keyframes ring-in { from { stroke-dasharray: 0 400; } }
+.ring__n { fill: var(--ink); font: 850 26px var(--font-sans); font-stretch: 118%; }
+
+/* ---------- Timeline ---------- */
+.timeline-viz { margin: 0 0 var(--space-8); padding: var(--space-4) var(--space-5) var(--space-3); border-radius: 18px; background: var(--surface); box-shadow: var(--shadow-lift); overflow-x: auto; }
+.timeline-viz > svg { display: block; width: 100%; height: auto; max-height: 24rem; overflow: visible; }
+.timeline-viz__axis { stroke: var(--border-strong); stroke-width: 2; }
+.timeline-viz__tick { stroke: var(--border-strong); stroke-width: 2; }
+.timeline-viz__label { fill: var(--ink-2); font: 700 12px var(--font-sans); }
+.timeline-viz__mark { animation: drop 620ms var(--ease-out) backwards; transition: transform 220ms var(--ease-out); transform-box: fill-box; transform-origin: 50% 100%; }
+.timeline-viz a:hover .timeline-viz__mark, .timeline-viz a:focus-visible .timeline-viz__mark { transform: translateY(-4px) scale(1.12); }
+.timeline-viz a:focus-visible { outline: none; }
+.timeline-viz__count { fill: var(--ink-3); font: 500 10px var(--font-sans); }
+.timeline-viz__gap { fill: var(--ink-3); font: 600 10px var(--font-sans); font-style: italic; }
+
+/* ---------- Heat matrix ---------- */
+.heat { width: 100%; border-collapse: collapse; }
+.heat th, .heat td { padding: var(--space-3) var(--space-4); text-align: center; font-size: var(--text-sm); }
+.heat thead th { color: var(--sev, var(--ink-2)); font-weight: 700; white-space: nowrap; }
+.heat thead th:first-child { text-align: start; color: var(--ink-2); }
+.heat tbody th { text-align: start; font-weight: 600; }
+.heat tbody tr + tr > * { border-top: 1px solid var(--border); }
+.heat tbody th a { text-decoration: none; }
+.heat tbody th a:hover .heat__name { text-decoration: underline; }
+.heat__code { font-weight: 850; font-stretch: 125%; margin-right: 0.4em; }
+.heat__name { color: var(--ink-2); font-weight: 500; }
+.heat td { position: relative; font-weight: 800; font-size: var(--text-md); }
+.heat td.has-n { background: color-mix(in oklch, var(--sev) calc(14% + var(--heat) * 66%), transparent); }
+.heat td.has-n a { display: block; margin: calc(var(--space-3) * -1) calc(var(--space-4) * -1); padding: var(--space-3) var(--space-4); text-decoration: none; transition: transform 180ms var(--ease-out); }
+.heat td.has-n a:hover { transform: scale(1.18); }
+.heat__total { color: var(--ink-2); }
+
+/* ---------- CVSS gauge and meters ---------- */
+.cvssv { display: grid; gap: var(--space-4); }
+.gauge { display: grid; justify-items: center; margin: 0; }
+.gauge svg { width: 100%; max-width: 17rem; height: auto; overflow: visible; }
+.gauge__band { fill: var(--sev); opacity: 0.38; }
+.gauge.sev-low .gauge__band.sev-low, .gauge.sev-medium .gauge__band.sev-medium, .gauge.sev-high .gauge__band.sev-high, .gauge.sev-critical .gauge__band.sev-critical { opacity: 1; }
+.gauge__tick { fill: var(--ink-3); font: 600 10px var(--font-sans); }
+.gauge__needle { transform-box: view-box; transform-origin: 130px 130px; transform: rotate(var(--turn)); animation: needle 1100ms var(--ease-out) backwards; }
+.gauge__needle line { stroke: var(--ink); stroke-width: 4; stroke-linecap: round; }
+.gauge__needle circle { fill: var(--ink); }
+@keyframes needle { from { transform: rotate(-90deg); } }
+.gauge figcaption { display: grid; justify-items: center; margin-top: calc(var(--space-6) * -1); }
+.gauge figcaption strong { font-size: 3rem; font-weight: 850; font-stretch: 125%; line-height: 1; }
+.gauge figcaption span { color: var(--ink-2); text-transform: capitalize; }
+
+.meters { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.meter-row { display: grid; grid-template-columns: 6.1rem auto minmax(0, 1fr); align-items: center; gap: var(--space-3); font-size: var(--text-sm); }
+.meter-row__label { color: var(--ink-3); }
+.meter-row__pips { display: inline-flex; gap: 4px; }
+.meter-row__pips span { width: 0.95rem; height: 0.55rem; border-radius: 3px; background: var(--track); }
+.meter-row__pips span.is-lit { background: var(--sev); animation: grow 600ms var(--ease-out) backwards; transform-origin: left; }
+.meter-row__value { font-weight: 600; }
+
+@media (max-width: 960px) {
+  .wheel { grid-template-columns: minmax(0, 1fr); padding: var(--space-4); }
+  .wheel__chart svg { max-width: 26rem; }
+}
+
+@media (max-width: 1240px) {
+  .atlas { grid-template-columns: minmax(0, 1fr); }
+  .atlas__panel { position: relative; top: 0; }
+}
+
+/* Narrow screens: the map becomes a stack of the same parts, without the wires. */
+@media (max-width: 720px) {
+  .atlas__map { aspect-ratio: auto; display: grid; gap: var(--space-3); padding: var(--space-3); container-type: normal; }
+  .atlas__col, .atlas__side { position: static; display: contents; }
+  .atlas__wires, .atlas__visitor, .atlas__db { display: none; }
+  .node, .node--a, .node--b, .node--c, .node--d, .node--e, .node--f { position: static; width: auto; height: auto; padding: var(--space-3) var(--space-4); }
+  .node__head { font-size: var(--text-lg); }
+  .node__caption, .node__none { font-size: var(--text-xs); }
+  .node__count { font-size: var(--text-sm); padding: 0 0.6rem; }
+  .node__marker .marker { width: 34px; height: 34px; }
+  .meter-row { grid-template-columns: 6.5rem auto minmax(0, 1fr); }
+}
+
+@media (max-width: 560px) {
+  .tabs { grid-template-columns: repeat(4, 1fr) !important; }
+  .heat th, .heat td { padding: var(--space-2); }
+  .heat__name { display: none; }
+}
+
+/* The bar must fit between 1181 and 1500 px with seven tabs */
+@media (min-width: 1181px) and (max-width: 1500px) {
+  .topbar-link__label, .data-stamp__time, .data-stamp__label { display: none; }
+  .tabs__link { padding: 0 0.95rem; }
+  .topbar__inner { gap: var(--space-4); }
+}
+
+/* Containment fixes: hidden labels inside a scrolling table must not widen the page, and code blocks scroll on their own. */
+.table-wrap { position: relative; }
+.finding__layout > * { min-width: 0; }
+.prose pre { max-width: 100%; overflow-x: auto; }
+.prose { overflow-wrap: anywhere; }
+
+/* ---------- Attack flow (alluvial) ---------- */
+.flow { margin: 0; padding: var(--space-4) var(--space-5) var(--space-3); border-radius: 20px; background: var(--surface); box-shadow: var(--shadow-lift); }
+.flow__scroll { overflow-x: auto; }
+.flow svg { display: block; width: 100%; min-width: 760px; height: auto; }
+.flow__title { fill: var(--ink-3); font: 700 12px var(--font-sans); letter-spacing: 0.02em; }
+.flow__band { fill: var(--sev); opacity: 0.5; transition: opacity 220ms var(--ease-out); animation: band-in 900ms var(--ease-out) backwards; }
+.flow__band:hover { opacity: 0.85; }
+.flow__band.is-dim { opacity: 0.08; }
+@keyframes band-in { from { opacity: 0; } }
+.flow__bar { fill: var(--ink-2); transition: fill 200ms; }
+.flow__node { cursor: default; outline: none; transition: opacity 200ms; }
+.flow__node.is-dim { opacity: 0.35; }
+.flow__node.is-hover .flow__bar, .flow__node:focus-visible .flow__bar { fill: var(--accent); }
+.flow__code { fill: var(--ink); font: 850 17px var(--font-sans); font-stretch: 125%; }
+.flow__sub { fill: var(--ink-3); font: 500 11.5px var(--font-sans); }
+.flow__label { fill: var(--ink); font: 650 14px var(--font-sans); }
+.flow__count { fill: var(--ink-3); font: 700 13px var(--font-mono); }
+.flow__pill { fill: var(--surface-raised); stroke: var(--border-strong); }
+.flow figcaption { padding-top: var(--space-3); font-size: var(--text-xs); }
+
+/* ---------- Vector anatomy ---------- */
+.anatomy { display: grid; gap: var(--space-5); padding: var(--space-6); border-radius: 20px; background: var(--surface); box-shadow: var(--shadow-lift); }
+.anatomy__lead { max-width: 70ch; font-size: var(--text-lg); line-height: 1.55; color: var(--ink-2); text-wrap: pretty; }
+.anatomy__lead strong { color: var(--ink); font-weight: 800; }
+.anatomy__rows { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.anatomy__rows li { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); grid-template-areas: 'label bar' '. key'; gap: 6px var(--space-4); align-items: center; animation: page-in 500ms var(--ease-out) backwards; }
+.anatomy__label { grid-area: label; font-weight: 650; }
+.anatomy__bar { grid-area: bar; display: flex; gap: 3px; height: 2.1rem; }
+.anatomy__seg { display: grid; place-items: center; min-width: 1.9rem; border-radius: 6px; color: oklch(0.16 0.05 282); font-weight: 800; font-size: var(--text-sm); transform-origin: left; animation: grow 800ms var(--ease-out) backwards; }
+.anatomy__key { grid-area: key; display: flex; flex-wrap: wrap; gap: 2px var(--space-4); color: var(--ink-3); font-size: var(--text-xs); }
+.anatomy__key span { display: inline-flex; align-items: center; gap: 0.4em; }
+.anatomy__key i { width: 9px; height: 9px; border-radius: 2px; }
+.anatomy__note { font-size: var(--text-xs); }
+:root[data-theme='light'] .anatomy__seg { color: oklch(0.14 0.05 282); }
+
+@media (max-width: 720px) {
+  .anatomy { padding: var(--space-4); }
+  .anatomy__rows li { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'label' 'bar' 'key'; }
+}
+
+/* ---------- Attack chain (archify diagram embedded as a frame) ---------- */
+.chain__lead { max-width: 70ch; margin-bottom: var(--space-4); color: var(--ink-2); }
+.chain__frame { display: block; width: 100%; height: clamp(26rem, 68vh, 44rem); border: 0; border-radius: 20px; background: var(--surface); box-shadow: var(--shadow-lift); }

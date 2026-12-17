@@ -4,6 +4,7 @@ import { DataProvider, useDataState } from './lib/data'
 import { TopBar } from './components/TopBar'
 import { EmptyState } from './components/ui'
 import { OverviewPage } from './pages/OverviewPage'
+import { MapPage } from './pages/MapPage'
 import { TeamPage } from './pages/TeamPage'
 import { CoveragePage } from './pages/CoveragePage'
 import { FindingsPage } from './pages/FindingsPage'
@@ -13,6 +14,7 @@ import { ActivityPage } from './pages/ActivityPage'
 
 const TITLES: Record<string, string> = {
   overview: 'Overview',
+  map: 'Map',
   team: 'Team',
   coverage: 'Coverage',
   findings: 'Findings',
@@ -66,6 +68,7 @@ function PageContent() {
       <Routes>
         <Route path="/" element={<Navigate to="/overview" replace />} />
         <Route path="/overview" element={<OverviewPage />} />
+        <Route path="/map" element={<MapPage />} />
         <Route path="/team" element={<TeamPage />} />
         <Route path="/coverage" element={<CoveragePage />} />
         <Route path="/findings" element={<FindingsPage />} />

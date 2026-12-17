@@ -87,8 +87,8 @@ class Team:
         return None
 
     def by_tester(self, tester):
-        """'Elif Yilmaz' -> 'elif'. Matches the first word against member names and ids."""
-        first = (str(tester or "").strip().split() or [""])[0].lower()
+        """'Elif Yilmaz' or 'altay-aydogan' -> 'elif' / 'altay'. Matches the first word (split on spaces and hyphens) against member names and ids."""
+        first = (re.split(r"[\s-]+", str(tester or "").strip()) or [""])[0].lower()
         for m in self.members:
             if first in {m["id"], m["name"].lower()}:
                 return m["id"]

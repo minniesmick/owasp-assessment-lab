@@ -6,6 +6,7 @@ import './styles/tokens.css'
 import './styles/base.css'
 import './styles/app.css'
 import './styles/world.css'
+import './styles/viz.css'
 import { initTheme } from './lib/theme'
 import { App } from './App'
 
