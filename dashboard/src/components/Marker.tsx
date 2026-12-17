@@ -15,5 +15,5 @@ export function Marker({ severity, label, size = 54 }: { severity: Severity; lab
   )
 }
 
-/** "JS-A05-002" -> "2" */
-export const markerLabel = (id: string) => String(Number(id.split('-')[2] ?? 0))
+/** "JS-A05-002" -> "2"; PortSwigger write-ups get a P so they do not repeat a Juice Shop number: "PS-A05-001" -> "P1" */
+export const markerLabel = (id: string) => `${id.startsWith('PS') ? 'P' : ''}${Number(id.split('-')[2] ?? 0)}`

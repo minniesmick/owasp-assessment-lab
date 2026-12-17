@@ -104,7 +104,7 @@ export function OwaspWheel({ data }: { data: DashboardData }) {
         </ol>
         <p className="muted wheel__hint" aria-live="polite">
           {active
-            ? `${active.code}: ${active.findings.length} ${active.findings.length === 1 ? 'finding' : 'findings'}, ${active.solved} of ${active.total} challenges solved.`
+            ? `${active.code}: ${active.findings.length - active.writeups} Juice Shop ${active.findings.length - active.writeups === 1 ? 'finding' : 'findings'} from ${active.solved} of ${active.total} challenges solved${active.writeups ? `, plus ${active.writeups} PortSwigger` : ''}.`
             : 'Each block is one finding; a taller stack means more evidence. The outer arc is challenges solved.'}
         </p>
       </div>

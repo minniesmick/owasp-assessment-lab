@@ -3,7 +3,8 @@ import { useData } from '../lib/data'
 import { countBy, coverage, memberName, solvedKeys } from '../lib/derive'
 import { ChallengeCells } from '../components/ChallengeCells'
 import { OwaspWheel } from '../components/OwaspWheel'
-import { CoveragePill, PageHeader } from '../components/ui'
+import { DiagramFrame } from '../components/DiagramFrame'
+import { CoveragePill, PageHeader, Section } from '../components/ui'
 import { SeverityCounts } from '../components/Severity'
 
 export function CoveragePage() {
@@ -26,6 +27,14 @@ export function CoveragePage() {
       />
 
       <OwaspWheel data={data} />
+
+      <Section title="How coverage is earned" id="how-coverage">
+        <DiagramFrame
+          file="how-coverage.html"
+          title="How coverage is earned"
+          lead="From a solved challenge to a reviewed finding on the dashboard. A category counts as reviewed once a second member reproduces one of its findings."
+        />
+      </Section>
 
       <div className="table-wrap">
         <table className="table coverage-table">
