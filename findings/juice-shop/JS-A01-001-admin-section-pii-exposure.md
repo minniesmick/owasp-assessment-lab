@@ -80,8 +80,38 @@ partial emails as already done elsewhere in the app, see the masked emails in th
 alert on administrative data exports and deletions. Most importantly, fix the root cause in `JS-A05-002` (SQL injection
 in the login query), since that is what let this session obtain the admin role in the first place.
 
+**Root cause:** The admin API calls trust one role claim in the session token as the only gate, then return
+unmasked user records and unrestricted delete actions to whoever holds it.
+
+**Fix:**
+- Put a server-side role check in front of every admin API call behind `#/administration` (user list, feedback
+  delete), not only the Angular route guard.
+- Return only the fields the admin table needs, with emails masked as in the Customer Feedback list.
+- Require step-up authentication (the app's 2FA) before deleting other users' feedback, and soft-delete entries.
+
+Example (illustrative, not a patch of Juice Shop's source):
+```js
+const requireRole = role => (req, res, next) => {
+  const user = req.user                       // set only after the JWT signature has been verified
+  if (!user || user.role !== role) return res.status(403).json({ error: 'Forbidden' })
+  next()
+}
+app.use('/api/admin', requireRole('admin'), adminRouter)
+```
+
+**Defence in depth:**
+- Audit-log every admin listing and deletion (account, source IP, target id) and alert on bulk deletions.
+- Keep admin accounts few and admin sessions short-lived.
+
+**Verify the fix:**
+1. Repeat steps 4–5: the `' OR 1=1--` login fails (once `JS-A05-002` is fixed), so the page is not reachable.
+2. Call the admin API endpoints with a normal user's token: 403 and no user rows; with a real admin session, emails
+   are masked and a feedback delete asks for re-authentication.
+
 ## References
 - OWASP Top 10:2025 – A01 Broken Access Control
 - CWE-284: Improper Access Control
 - Related finding: `JS-A05-002` (SQL injection login bypass used to obtain the admin session)
 - OWASP Access Control Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html
+- OWASP Logging Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html
+- OWASP ASVS 5.0 – V8 Authorization

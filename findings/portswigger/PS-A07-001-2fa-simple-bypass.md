@@ -60,8 +60,38 @@ Server-side session state must mark a login as incomplete until the second facto
 route/endpoint must check that flag — not just the route that happens to render the "enter your code" page. Treat the
 post-first-factor session as unauthenticated for all other purposes until 2FA succeeds.
 
+**Root cause:** The server treats the session as logged in as soon as the password is correct; the 2FA prompt is
+only a page in the flow, and `/my-account` checks for a logged-in user but not that the second factor was verified.
+
+**Fix:**
+- After the password step, store only a pending state in the session (e.g. `pendingUserId`), not a logged-in
+  `userId`.
+- Mark the session as fully authenticated, and issue a new session id, only after a correct code.
+- Make the authentication check on `/my-account` and every other protected route require the verified flag, and send
+  incomplete logins back to the code prompt.
+- Give the pending state a short expiry and allow only a few code attempts per login.
+
+Example (PortSwigger lab, illustrative):
+```js
+function requireFullLogin (req, res, next) {
+  if (req.session.userId && req.session.mfaVerified) return next()
+  if (req.session.pendingUserId) return res.redirect('/verify-code')   // finish 2FA first
+  res.redirect('/login')
+}
+app.get('/my-account', requireFullLogin, showAccount)
+```
+
+**Defence in depth:**
+- Alert on sessions that request protected pages while still in the pending-2FA state.
+
+**Verify the fix:**
+1. Repeat steps 3–4 (log in as `carlos`, skip the code, open `/my-account`): the request is redirected to the code
+   prompt and `carlos`'s account page is not shown.
+2. Log in as `wiener` and enter the correct code: `/my-account` loads as before.
+
 ## References
 - OWASP Top 10:2025 – A07 Authentication Failures
 - CWE-287: Improper Authentication
 - Related findings: `JS-A07-001`, `JS-A07-002`, `JS-A07-003` (ways an attacker could obtain the first factor this bypass then defeats)
 - OWASP Multi-Factor Authentication Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html
+- OWASP ASVS 5.0 – V6 Authentication

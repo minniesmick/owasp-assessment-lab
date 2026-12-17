@@ -63,7 +63,34 @@ affected by this specific payload.
 - Apply least-privilege database accounts and allow-list expected values where possible.
 - Reference: [OWASP SQL Injection Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html)
 
+**Root cause:** The `/filter` handler concatenates the `category` parameter into the string literal of the
+`WHERE category = '...' AND released = 1` clause, so a quote ends the literal and `--` removes the `released` check.
+
+**Fix:**
+- Run the category query as a prepared statement with `category` as a bound parameter.
+- Check `category` against the list of existing categories and reject unknown values with `400` before querying.
+- Return a generic error page when the query fails, without SQL or database details.
+
+Example (PortSwigger lab, illustrative):
+```java
+PreparedStatement ps = conn.prepareStatement(
+    "SELECT * FROM products WHERE category = ? AND released = 1");
+ps.setString(1, category);   // the value can no longer change the query structure
+ResultSet rs = ps.executeQuery();
+```
+
+**Defence in depth:**
+- Read the catalogue through a view, or a database account, that only sees released products, so a broken
+  `WHERE` clause still cannot return hidden items.
+- Give that account no access to other tables (e.g. users), limiting the UNION follow-up noted under Impact.
+
+**Verify the fix:**
+1. Send `/filter?category=Gifts'+OR+1=1--`. Expected: `400` or an empty list, and no unreleased products.
+2. Send `/filter?category=Gifts`. Expected: the same released Gifts products as before the change.
+
 ## References
 - OWASP Top 10:2025 — A05 Injection
 - CWE-89: Improper Neutralization of Special Elements used in an SQL Command (SQL Injection)
 - PortSwigger Web Security Academy — SQL injection, WHERE clause (retrieve hidden data)
+- OWASP SQL Injection Prevention Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html
+- OWASP ASVS 5.0 – V1 Encoding and Sanitization

@@ -80,7 +80,34 @@ limits anchors/aliases, enforce strict input-size and output-size/time limits, a
 cap. Do not convert arbitrary deserialized structures to strings without a size bound. Keep the challenge's own
 `safetyMode` gate in production-like deployments.
 
+**Root cause:** `POST /file-upload` loads untrusted `.yml` uploads and stringifies the result with no limit on alias
+expansion, input size, output size or processing time.
+
+**Fix:**
+- Stop accepting YAML for complaints: the feature only needs PDF and ZIP (see JS-A06-004).
+- If YAML must be parsed, use a parser setting that caps alias expansion, limit the input size, and abort when the
+  serialised output passes a size bound.
+- Parse in a worker with a time limit and memory cap, so one upload cannot block the event loop.
+
+Example (illustrative, not a patch of Juice Shop's source):
+```js
+const YAML = require('yaml')
+if (buf.length > 10 * 1024) throw new Error('YAML file too large')          // input cap
+const doc = YAML.parse(buf.toString('utf8'), { maxAliasCount: 50 })    // throws on alias bombs
+const out = JSON.stringify(doc)
+if (out.length > 100 * 1024) throw new Error('YAML expands too far')       // output cap
+```
+
+**Defence in depth:**
+- Set container CPU/memory limits and rate-limit uploads; alert on spikes of `503` responses from `/file-upload`.
+
+**Verify the fix:**
+1. Upload `bomb.yml` again: the request is rejected quickly with a `400`/`415`, not a `503`.
+2. While it is processed, another request (e.g. `GET /rest/products/search?q=`) still returns `200` promptly.
+
 ## References
 - OWASP Top 10:2025 – A08 Software or Data Integrity Failures
 - CWE-502: Deserialization of Untrusted Data
 - OWASP Deserialization Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Deserialization_Cheat_Sheet.html
+- OWASP Denial of Service Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Denial_of_Service_Cheat_Sheet.html
+- OWASP ASVS 5.0 – V1 Encoding and Sanitization

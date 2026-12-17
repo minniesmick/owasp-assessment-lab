@@ -69,9 +69,41 @@ production, validate request bodies and alert when one update changes many recor
 Accept only a string as `id` and reject objects through schema validation. Update exactly one record, and check on
 the server that the review belongs to the logged-in user.
 
+**Root cause:** The review update handler uses the `id` value from the JSON body as the query filter without
+checking its type or the review's owner, and the update is not limited to one document, so `{"$ne": -1}` matches
+every review.
+
+**Fix:**
+- Validate the body with a schema (e.g. Joi or zod): `id` and `message` must be strings; reject objects with `400`.
+- Filter on the validated `id` plus the author from the verified session token, never from the request body.
+- Update a single document only; answer `404` when no review of the caller matches.
+
+Example (illustrative, not a patch of Juice Shop's source):
+```js
+const { id, message } = req.body
+if (typeof id !== 'string' || typeof message !== 'string') return res.status(400).end()
+const result = await reviews.update(
+  { _id: id, author: req.user.email },   // only the caller's own review
+  { $set: { message } },
+  { multi: false }
+)
+if (result.modified !== 1) return res.status(404).end()
+```
+
+**Defence in depth:**
+- Alert when one update request changes more than one review.
+
+**Verify the fix:**
+1. Repeat the console `fetch` with `id: { $ne: -1 }`. Expected: `400`; the "Apple Juice (1000ml)" reviews are
+   unchanged.
+2. Send another user's review `id` as a string. Expected: `404`, review unchanged.
+3. Edit your own review by its `id`. Expected: `modified: 1`.
+
 ## References
 - OWASP Top 10:2025 – A05 Injection
 - CWE-943: Improper Neutralization of Special Elements in Data Query Logic
 - MITRE ATT&CK T1190 Exploit Public-Facing Application (tactic: Initial Access): https://attack.mitre.org/techniques/T1190/
 - MITRE ATT&CK T1565.001 Stored Data Manipulation (tactic: Impact): https://attack.mitre.org/techniques/T1565/001/
 - OWASP Web Security Testing Guide, Testing for NoSQL Injection
+- OWASP Input Validation Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html
+- OWASP ASVS 5.0 – V1 Encoding and Sanitization

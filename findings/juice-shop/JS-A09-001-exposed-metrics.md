@@ -60,9 +60,38 @@ from addresses other than the monitoring server, and alert on them.
 Require authentication for the endpoint, or serve it only on an internal interface that the monitoring system can
 reach. See the OWASP Logging Cheat Sheet and the Prometheus security documentation.
 
+**Root cause:** The Prometheus exporter is mounted on the public application listener at `/metrics` with no access
+control, so internal monitoring data is served to the same audience as the shop itself.
+
+**Fix:**
+- Move the metrics route to a separate listener bound to `127.0.0.1` or an internal network interface, and remove
+  `/metrics` from the public app.
+- If it must stay on the public port, require a bearer token or mutual TLS that only Prometheus holds (scrape
+  configs support `authorization` and `tls_config`).
+- Keep business totals (users, orders, wallet balance) on an internal dashboard rather than in scraped series.
+
+Example (illustrative, not a patch of Juice Shop's source):
+```js
+const metricsApp = express()
+metricsApp.get('/metrics', async (req, res) => {
+  res.set('Content-Type', register.contentType)
+  res.end(await register.metrics())
+})
+metricsApp.listen(9464, '127.0.0.1')   // not reachable from outside the host
+```
+
+**Defence in depth:**
+- Deny `/metrics` at the reverse proxy for external traffic, and alert on requests from other than the monitoring
+  server.
+
+**Verify the fix:**
+1. Without logging in, open http://127.0.0.1:3000/metrics. Expected: `401` or `404`, no `juiceshop_version_info`.
+2. Scrape from the Prometheus server with its credentials. Expected: the target is up.
+
 ## References
 - OWASP Top 10:2025 – A09 Security Logging & Alerting Failures
 - CWE-497: Exposure of Sensitive System Information to an Unauthorized Control Sphere
 - MITRE ATT&CK T1592.002 Gather Victim Host Information: Software (tactic: Reconnaissance), covers the disclosed software versions: https://attack.mitre.org/techniques/T1592/002/
 - OWASP Logging Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html
 - Prometheus security model: https://prometheus.io/docs/operating/security/
+- OWASP ASVS 5.0 – V13 Configuration

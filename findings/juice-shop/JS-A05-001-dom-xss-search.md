@@ -69,6 +69,33 @@ the victim to open a crafted link (User Interaction: Required), which is why thi
 - Reference: [OWASP XSS Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html),
   [OWASP DOM based XSS Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/DOM_based_XSS_Prevention_Cheat_Sheet.html)
 
+**Root cause:** The search page takes the `q` value from the URL and writes it into the "Search Results" heading
+as HTML (`innerHTML`) instead of as text, so the browser parses attacker input as markup and runs it.
+
+**Fix:**
+- Bind the search term with text interpolation (`{{ ... }}`) or `textContent` in the search-results template, and
+  remove the `[innerHTML]` binding for this value.
+- Keep Angular's built-in sanitiser in the path: no `bypassSecurityTrust*()` call on anything derived from `q`.
+
+Example (illustrative, not a patch of Juice Shop's source):
+```html
+<!-- unsafe: q is parsed as HTML -->
+<span [innerHTML]="searchValue"></span>
+<!-- safe: q is rendered as plain text -->
+<span>{{ searchValue }}</span>
+```
+
+**Defence in depth:**
+- A CSP with `script-src 'self'` and no `'unsafe-inline'` also blocks the injected `javascript:` URL.
+- Keep the session token in an `HttpOnly` cookie instead of local storage, so injected script cannot read it.
+
+**Verify the fix:**
+1. Repeat step 3 with the `<iframe>` payload (search box and direct URL). Expected: no alert, the heading shows the
+   payload as literal text, and DevTools → Elements shows no `<iframe>`.
+2. Repeat with `<img src=x onerror=alert(1)>`. Expected: no alert.
+
 ## References
 - OWASP Top 10:2025 — A05 Injection
 - CWE-79: Improper Neutralization of Input During Web Page Generation (Cross-site Scripting)
+- OWASP DOM based XSS Prevention Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/DOM_based_XSS_Prevention_Cheat_Sheet.html
+- OWASP ASVS 5.0 – V1 Encoding and Sanitization

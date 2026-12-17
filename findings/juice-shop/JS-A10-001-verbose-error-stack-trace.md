@@ -67,7 +67,38 @@ Add a central error handler that returns a short, generic message to the client 
 Run the application in production mode so the framework does not print stack traces. Remove version information from
 responses where possible.
 
+**Root cause:** An unknown `/rest/` path throws an error (`Unexpected path: /rest/1234`) that reaches a
+development-style error handler, which renders the message, stack trace and framework version to the client.
+
+**Fix:**
+- Answer unmatched `/rest/` and `/api/` paths with a plain `404 Not Found` instead of throwing; an unknown path is a
+  client error, not a server failure.
+- Register one final error-handling middleware that logs `err.stack` on the server with a correlation id and sends
+  the client only a generic message and that id.
+- Run with `NODE_ENV=production`, remove the version from the page title (`Express ^4.22.1`) and disable the
+  `X-Powered-By` header.
+
+Example (illustrative, not a patch of Juice Shop's source):
+```js
+app.use('/rest', (req, res) => res.status(404).json({ error: 'Not found' }))   // after all /rest routes
+app.use((err, req, res, next) => {
+  const id = crypto.randomUUID()
+  logger.error({ id, path: req.path, stack: err.stack })
+  res.status(500).json({ error: 'Internal error', id })
+})
+```
+
+**Defence in depth:**
+- Alert on bursts of `404`/`500` responses to one client (see Detection).
+
+**Verify the fix:**
+1. Repeat step 2: `/rest/1234` returns `404` with a short body and no stack trace, file paths or Express version.
+2. Trigger a real server error on a test build: the client sees only the generic message and id, and the stack trace
+   is in the server log.
+
 ## References
 - OWASP Top 10:2025 – A10 Mishandling of Exceptional Conditions
 - CWE-209: Generation of Error Message Containing Sensitive Information
 - OWASP Error Handling Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html
+- OWASP Logging Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html
+- OWASP ASVS 5.0 – V16 Security Logging and Error Handling

@@ -54,7 +54,35 @@ for every account, especially privileged ones. Require administrators to change 
 first use. Add rate limiting and account lockout or step-up authentication (e.g. the app's own two-factor
 authentication feature) for administrative accounts.
 
+**Root cause:** The privileged account is seeded with a common default password (`admin123`), nothing forces it to
+be changed, and `POST /rest/user/login` neither rejects common passwords nor limits guessing.
+
+**Fix:**
+- Remove the fixed admin password from the seed data: generate a random initial password (or a one-time setup link)
+  at deployment and require a change on first login.
+- On registration and password change, require a minimum length (longer for administrators) and reject passwords
+  found on common or breached password lists.
+- Rate-limit failed logins per account and per source IP, and require the app's 2FA for every admin account.
+
+Example (illustrative, not a patch of Juice Shop's source):
+```js
+const rateLimit = require('express-rate-limit')
+const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 10, standardHeaders: true })
+app.post('/rest/user/login', loginLimiter, loginHandler)
+```
+
+**Defence in depth:**
+- Alert when a privileged account logs in after several failures or from a new source (see Detection).
+
+**Verify the fix:**
+1. Repeat step 3 on a fresh deployment: `admin@juice-sh.op` / `admin123` fails with the same generic error as any
+   wrong password.
+2. Try to set `admin123` as a new password: it is rejected as too common.
+3. Send a burst of wrong passwords: later attempts receive `429 Too Many Requests`.
+
 ## References
 - OWASP Top 10:2025 – A07 Authentication Failures
 - CWE-521: Weak Password Requirements
 - OWASP Authentication Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
+- OWASP Multi-Factor Authentication Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html
+- OWASP ASVS 5.0 – V6 Authentication

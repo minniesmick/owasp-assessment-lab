@@ -70,8 +70,38 @@ Enforce authentication and role-based authorization on the server for every admi
 behind it, independent of whether the URL is "hidden". Never rely on a path being absent from `robots.txt`,
 navigation menus, or client-side route guards as the actual access control.
 
+**Root cause:** The `/administrator-panel` page and its delete action perform no authentication or role check; the
+only protection is that the path is unlinked, and `robots.txt` discloses it.
+
+**Fix:**
+- Add server-side middleware to `/administrator-panel` and every action under it that requires a logged-in session
+  with the admin role, returning 401/403 otherwise.
+- Remove the admin path from `robots.txt`; it is a crawler hint, not a secret. If admin pages must not be indexed,
+  send `X-Robots-Tag: noindex` on the authenticated response instead.
+- Make destructive actions such as user deletion POST-only, with a CSRF token and a confirmation step, instead of a
+  plain link.
+
+Example (PortSwigger lab, illustrative):
+```js
+function requireAdmin (req, res, next) {
+  if (!req.session.user) return res.redirect('/login')
+  if (req.session.user.role !== 'admin') return res.status(403).send('Forbidden')
+  next()
+}
+app.use('/administrator-panel', requireAdmin)
+```
+
+**Defence in depth:**
+- Log and alert on requests to admin paths from sessions without the admin role, and on every user deletion.
+
+**Verify the fix:**
+1. Repeat step 2 with no session: the request is redirected to login or answered 401/403, with no user list.
+2. Repeat with the low-privilege `wiener` session, including the delete action for `carlos`: 403, and `carlos`
+   still exists.
+
 ## References
 - OWASP Top 10:2025 – A01 Broken Access Control
 - CWE-284: Improper Access Control
 - Related finding: `JS-A01-001` (Juice Shop admin section reachable in a comparable way)
 - OWASP Access Control Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html
+- OWASP ASVS 5.0 – V8 Authorization

@@ -63,7 +63,38 @@ Upgrade the JWT library to a current version and always verify with an explicit 
 only the intended asymmetric algorithm (e.g. `['RS256']`), never `none`. Keep public and secret keys type-segregated
 so a public key can never be used as a symmetric secret. Reject tokens whose header algorithm does not match policy.
 
+**Root cause:** token verification lets the token's own `alg` header choose how it is checked, so `none` is
+accepted and an `HS256` token is validated with the public key from `encryptionkeys/jwt.pub` used as an HMAC secret.
+
+**Fix:**
+- Route all token checks through one verification function that passes `algorithms: ['RS256']` and rejects
+  anything else.
+- Load the key as a typed public-key object, so it can never act as a symmetric secret (current `jsonwebtoken`
+  releases refuse an asymmetric key for `HS*` algorithms).
+- Also validate `exp`, and `iss`/`aud` where set, before trusting the payload identity.
+
+Example (illustrative, not a patch of Juice Shop's source):
+```js
+const crypto = require('crypto')
+const fs = require('fs')
+const jwt = require('jsonwebtoken')
+const publicKey = crypto.createPublicKey(fs.readFileSync('encryptionkeys/jwt.pub'))
+
+function verifyToken (token) {
+  return jwt.verify(token, publicKey, { algorithms: ['RS256'] }) // throws on 'none' and HS256
+}
+```
+
+**Defence in depth:**
+- Log and alert on rejected tokens whose header `alg` is not `RS256`; keep token lifetimes short.
+
+**Verify the fix:**
+1. Replay the `alg: none` token on `GET /rest/user/whoami`: the response is `401` and contains no user data.
+2. Replay the HS256 token signed with the public key: also `401`.
+3. A token issued by a normal login still works.
+
 ## References
 - OWASP Top 10:2025 – A03 Software Supply Chain Failures (JWT library/algorithm handling)
 - CWE-347: Improper Verification of Cryptographic Signature
 - OWASP JSON Web Token for Java Cheat Sheet (algorithm confusion / none): https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_for_Java_Cheat_Sheet.html
+- OWASP ASVS 5.0 – V9 Self-contained Tokens

@@ -62,7 +62,37 @@ Enforce a maximum file size at the upload middleware (reject, do not just warn) 
 allow-list by both extension and sniffed content type. Store uploads outside the web root with generated names, and
 cap per-user storage. Apply these checks server-side regardless of what the client claims.
 
+**Root cause:** `POST /file-upload` does not apply the 100 kB limit or the PDF/ZIP allow-list as blocking checks,
+so any file the client sends is accepted and answered with `204`.
+
+**Fix:**
+- Configure the upload middleware with a hard 100 kB `fileSize` limit and return `413` when it is exceeded.
+- Allow only the types the complaint feature needs (PDF and ZIP), checking both the extension and the leading magic
+  bytes (`%PDF`, `PK\x03\x04`); return `400` for anything else.
+- Make an upload error stop the request; never fall through to the success response.
+
+Example (illustrative, not a patch of Juice Shop's source):
+```js
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 100 * 1024 },                          // larger files fail with LIMIT_FILE_SIZE
+  fileFilter: (req, file, cb) => {
+    const ok = /\.(pdf|zip)$/i.test(file.originalname)
+    cb(ok ? null : new Error('Unsupported file type'), ok)
+  }
+})
+// after upload: compare the first bytes with %PDF or PK\x03\x04 before storing
+```
+
+**Defence in depth:**
+- Rate-limit uploads per user and cap per-user storage.
+
+**Verify the fix:**
+1. Upload the ~150 kB `big.pdf` again: the response is `413` and nothing is stored.
+2. Upload `note.txt` again: the response is `400` and nothing is stored.
+
 ## References
 - OWASP Top 10:2025 – A06 Insecure Design
 - CWE-434: Unrestricted Upload of File with Dangerous Type
 - OWASP File Upload Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html
+- OWASP ASVS 5.0 – V5 File Handling

@@ -78,9 +78,40 @@ and the bundler configuration) and do not serve the folder. Turn off directory l
 account ids in a secret store or CI variables instead of defaults in `variables.tf`. Separately, enable
 authentication on Redis and MongoDB and update the MongoDB image.
 
+**Root cause:** The build copies the deployment folder (`Dockerfile`, `docker-compose.yml`, `terraform/`) into the
+served application, and the static file handler publishes `/infrastructure` with directory listing turned on.
+
+**Fix:**
+- Exclude IaC from the runtime image with `.dockerignore`; keep Terraform in a separate deployment repository.
+- Remove the static mapping for `/infrastructure` and turn off directory listing on every public path.
+- Move the AWS account id, ECR URL and similar values out of `variables.tf` defaults into CI variables or a secret
+  store, and keep `*.tfvars` and state files out of version control.
+- Separately, enable authentication on Redis and MongoDB, upgrade `mongo:4.4.29`, and add an HTTPS listener to the
+  load balancer.
+
+Example (illustrative, not a patch of Juice Shop's source):
+```text
+infrastructure/
+**/*.tf
+**/*.tfvars
+**/*.tfstate*
+docker-compose*.yml
+```
+
+**Defence in depth:**
+- Fail the CI build when its output contains `*.tf`, `Dockerfile` or compose files; scan IaC with Checkov or tfsec.
+- Alert on requests for `/infrastructure`, `/terraform` and `*.tf` paths.
+
+**Verify the fix:**
+1. Repeat steps 2–4: `/infrastructure`, `/infrastructure/terraform` and `/infrastructure/terraform/main.tf` all
+   return 404.
+2. List the files inside the built image and confirm that none of the IaC files are present.
+
 ## References
 - OWASP Top 10:2025 – A02 Security Misconfiguration
 - CWE-538: Insertion of Sensitive Information into Externally-Accessible File or Directory
 - CWE-548: Exposure of Information Through Directory Listing
 - OWASP WSTG – WSTG-CONF-04 Review Old Backup and Unreferenced Files for Sensitive Information
 - OWASP Infrastructure as Code Security Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Infrastructure_as_Code_Security_Cheat_Sheet.html
+- OWASP Secrets Management Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html
+- OWASP ASVS 5.0 – V13 Configuration
