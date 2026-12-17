@@ -2,6 +2,9 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useData } from '../lib/data'
 import { byRisk, countBy, SEVERITIES, SEVERITY_LABEL } from '../lib/derive'
+import { HeatMatrix } from '../components/HeatMatrix'
+import { AttackFlow } from '../components/AttackFlow'
+import { VectorAnatomy } from '../components/VectorAnatomy'
 import type { Finding } from '../lib/types'
 import { EmptyState, GuideLink, PageHeader, Section } from '../components/ui'
 import { SeverityBadge, SeverityGlyph } from '../components/Severity'
@@ -57,6 +60,18 @@ export function RiskPage() {
             ))}
           </ul>
         </div>
+      </Section>
+
+      <Section title="Severity by category" id="severity-matrix">
+        <HeatMatrix findings={data.findings} owasp={data.owasp} />
+      </Section>
+
+      <Section title="From weakness to payoff" id="attack-flow">
+        <AttackFlow data={data} />
+      </Section>
+
+      <Section title="Anatomy of a typical attack" id="vector-anatomy">
+        <VectorAnatomy findings={data.findings} />
       </Section>
 
       <div className="risk-grid">

@@ -2,23 +2,13 @@ import { useMemo, useRef, useState, type MouseEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, Check, ExternalLink, X } from 'lucide-react'
 import { Marker, markerLabel } from '../components/Marker'
+import { CvssVisual } from '../components/CvssVisual'
 import { useData } from '../lib/data'
 import { memberName, STATUS_LABEL, STATUSES } from '../lib/derive'
 import { formatDate } from '../lib/format'
 import { renderMarkdown } from '../lib/markdown'
 import { EmptyState, OwaspTag } from '../components/ui'
 import { SeverityBadge } from '../components/Severity'
-
-const CVSS_METRICS: Record<string, [string, Record<string, string>]> = {
-  AV: ['Attack vector', { N: 'Network', A: 'Adjacent', L: 'Local', P: 'Physical' }],
-  AC: ['Attack complexity', { L: 'Low', H: 'High' }],
-  PR: ['Privileges required', { N: 'None', L: 'Low', H: 'High' }],
-  UI: ['User interaction', { N: 'None', R: 'Required' }],
-  S: ['Scope', { U: 'Unchanged', C: 'Changed' }],
-  C: ['Confidentiality', { H: 'High', L: 'Low', N: 'None' }],
-  I: ['Integrity', { H: 'High', L: 'Low', N: 'None' }],
-  A: ['Availability', { H: 'High', L: 'Low', N: 'None' }],
-}
 
 export function FindingDetailPage() {
   const { id } = useParams()
@@ -43,11 +33,6 @@ export function FindingDetailPage() {
     )
   }
 
-  const metrics = (finding.cvssVector ?? '')
-    .replace(/^CVSS:3\.1\//, '')
-    .split('/')
-    .map((part) => part.split(':'))
-    .filter(([k]) => k in CVSS_METRICS)
   const cweNumber = /^CWE-(\d+)$/.exec(finding.cwe ?? '')?.[1]
 
   return (
@@ -107,23 +92,7 @@ export function FindingDetailPage() {
 
           <section className="cvss" aria-labelledby="cvss-title">
             <h2 id="cvss-title">CVSS 3.1</h2>
-            <p className="cvss__scores num">
-              <span><strong>{finding.cvssScore?.toFixed(1) ?? '—'}</strong> base</span>
-              {finding.cvss && (
-                <>
-                  <span>{finding.cvss.exploitability.toFixed(1)} exploitability</span>
-                  <span>{finding.cvss.impact.toFixed(1)} impact</span>
-                </>
-              )}
-            </p>
-            <dl className="cvss__metrics">
-              {metrics.map(([k, v]) => (
-                <div key={k}>
-                  <dt>{CVSS_METRICS[k][0]}</dt>
-                  <dd>{CVSS_METRICS[k][1][v] ?? v}</dd>
-                </div>
-              ))}
-            </dl>
+            <CvssVisual finding={finding} />
             <code className="cvss__vector">{finding.cvssVector}</code>
           </section>
 

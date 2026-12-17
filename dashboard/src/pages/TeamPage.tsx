@@ -5,6 +5,7 @@ import { plural, relativeTime } from '../lib/format'
 import type { Member } from '../lib/types'
 import { EmptyState, GuideLink, Meter, Monogram, OwaspTag, PageHeader, Section } from '../components/ui'
 import { ActivityItem } from '../components/ActivityItem'
+import { SeverityRing } from '../components/SeverityRing'
 
 export function TeamPage() {
   const data = useData()
@@ -76,6 +77,7 @@ function MemberPanel({ member }: { member: Member }) {
           <h2 id={`member-${member.id}`}>{member.name}</h2>
           <p className="member__role">{member.role}</p>
         </div>
+        <SeverityRing findings={s.findings} />
       </header>
 
       <div className="member__owns">

@@ -1,12 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { Crosshair, FolderOpen, Grid3x3, History, MapPin, Moon, Network, Sun, Users } from 'lucide-react'
+import { Crosshair, FolderOpen, Grid3x3, History, MapPin, Moon, Network, Radar, Sun, Users } from 'lucide-react'
 import { useDataState } from '../lib/data'
 import { daysSince, relativeTime } from '../lib/format'
 import { setTheme, type Theme } from '../lib/theme'
 
 const TABS = [
   { to: '/overview', label: 'Overview', Icon: MapPin },
+  { to: '/map', label: 'Map', Icon: Radar },
   { to: '/coverage', label: 'Coverage', Icon: Grid3x3 },
   { to: '/findings', label: 'Findings', Icon: FolderOpen },
   { to: '/risk', label: 'Risk', Icon: Crosshair },
@@ -42,7 +43,7 @@ export function TopBar() {
   )
 }
 
-/** Section tabs with a sliding indicator. Keys 1-6 switch sections (handy when presenting). */
+/** Section tabs with a sliding indicator. Keys 1-7 switch sections (handy when presenting). */
 function Tabs() {
   const state = useDataState()
   const findings = state.status === 'ready' ? state.data.findings.length : null

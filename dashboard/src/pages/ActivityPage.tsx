@@ -4,6 +4,7 @@ import { dayKey, formatDay, plural } from '../lib/format'
 import type { ActivityEvent } from '../lib/types'
 import { EmptyState, GuideLink, PageHeader } from '../components/ui'
 import { ActivityItem } from '../components/ActivityItem'
+import { EvidenceTimeline } from '../components/EvidenceTimeline'
 
 export function ActivityPage() {
   const data = useData()
@@ -33,6 +34,8 @@ export function ActivityPage() {
           </>
         }
       />
+
+      <EvidenceTimeline findings={data.findings} />
 
       <div className="segmented" role="group" aria-label="Filter by member">
         {[{ id: '', name: 'Everyone' }, ...data.team].map((m) => (
